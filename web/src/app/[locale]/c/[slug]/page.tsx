@@ -9,7 +9,6 @@ import { Agenda, Avatar } from "@/components/conference/agenda";
 import { CategoryChip, LiveBadge } from "@/components/conference/conference-card";
 import { AddToCalendar, CopyLink, VenueMapLazy } from "@/components/conference/client-widgets";
 import { RegisterPanel } from "@/components/conference/register-panel";
-import { HelpButton } from "@/components/tour/tour";
 import { graphql } from "@/graphql/generated";
 import type { Locale } from "@/i18n/routing";
 import { CATEGORIES } from "@/lib/categories";
@@ -274,7 +273,6 @@ async function ConferenceView({ params }: { params: PageProps<"/[locale]/c/[slug
                 endsAt={c.endsAt}
               />
               <CopyLink />
-              <HelpButton tour="conference" className="w-full" />
             </div>
           </div>
         </aside>

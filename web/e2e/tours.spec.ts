@@ -12,8 +12,10 @@ async function seriousAxeIssues(page: Page): Promise<string[]> {
 
 /** Opens the page's guide, walks every step with Next, and checks focus goes back to the button. */
 async function walkTour(page: Page, firstTitle: string) {
-  const button = page.getByRole("button", { name: /Need help\?/ }).filter({ visible: true });
+  const button = page.getByRole("button", { name: "Need help?" });
   await button.click();
+  expect(await seriousAxeIssues(page)).toEqual([]);
+  await page.getByRole("menuitem", { name: "Guide to this page" }).click();
   const guide = page.getByRole("dialog");
   await expect(guide.getByRole("heading", { name: firstTitle })).toBeVisible();
   expect(await seriousAxeIssues(page)).toEqual([]);
@@ -32,11 +34,36 @@ test("the public conference page has a guide", async ({ page }) => {
 test("the guide closes with Escape and works on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/en/c/spike-colombo-tech-summit");
-  await page.getByRole("button", { name: /Need help\?/ }).click();
+  await page.getByRole("button", { name: "Need help?" }).click();
+  await page.getByRole("menuitem", { name: "Guide to this page" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+for (const [path, title] of [["/en", "Search"], ["/en/conferences", "Search and dates"]] as const) {
+  test(`${path} has a guide`, async ({ page }) => {
+    await page.goto(path);
+    await walkTour(page, title);
+  });
+}
+
+test("a page without a guide still offers Help & Support, and its answers can be searched", async ({ page }) => {
+  await page.goto("/en/login");
+  await page.getByRole("button", { name: "Need help?" }).click();
+  await expect(page.getByRole("menuitem", { name: "Guide to this page" })).toHaveCount(0);
+  await page.getByRole("menuitem", { name: "Help & Support" }).click();
+  await expect(page).toHaveURL(/\/en\/help$/);
+  await expect(page.getByRole("heading", { level: 1, name: "How can we help?" })).toBeVisible();
+  expect(await seriousAxeIssues(page)).toEqual([]);
+  const main = page.locator("main");
+  await main.getByRole("searchbox").fill("lost my ticket");
+  await expect(main.getByRole("group")).toHaveCount(1);
+  await main.getByText("I lost my ticket").click();
+  await expect(main.getByText("register again with the same email")).toBeVisible();
+  await main.getByRole("searchbox").fill("zzzz");
+  await expect(main.getByText("No answer matches that").filter({ visible: true })).toBeVisible();
 });
 
 test.describe("organizer guides and the check-in picker", () => {

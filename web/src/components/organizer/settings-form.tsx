@@ -188,7 +188,7 @@ function ProfileSection() {
         <legend className="text-sm font-medium">
           {t("field_bio")} ({t("optional")})
         </legend>
-        <div className="flex gap-1" role="group">
+        <div className="flex flex-wrap gap-1" role="group">
           {LANGS.map((l) => (
             <button
               key={l.code}
@@ -251,7 +251,7 @@ function SecuritySection() {
   }
 
   return (
-    <section className="grid gap-6 rounded-2xl border bg-card p-6 lg:grid-cols-[1.3fr_1fr]" aria-labelledby="security-h" data-tour="set-security">
+    <section className="grid grid-cols-[minmax(0,1fr)] gap-6 rounded-2xl border bg-card p-6 lg:grid-cols-[1.3fr_1fr]" aria-labelledby="security-h" data-tour="set-security">
       <form onSubmit={submit} className="space-y-4" noValidate>
         <h2 id="security-h" className="text-lg font-bold">
           {t("tab_security")}

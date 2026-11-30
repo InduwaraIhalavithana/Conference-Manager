@@ -3,6 +3,7 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Inter, Noto_Sans_Sinhala, Noto_Sans_Tamil } from "next/font/google";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import "../globals.css";
 
@@ -10,6 +11,7 @@ import { Providers } from "@/components/providers";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { ThemeScript } from "@/components/site/theme-script";
+import { HelpDock } from "@/components/tour/help-dock";
 import { clientMessages } from "@/i18n/client-messages";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/site";
@@ -70,6 +72,10 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
               {children}
             </main>
             <Footer />
+            {/* Reads the current address, which some pages only know at request time. */}
+            <Suspense fallback={null}>
+              <HelpDock />
+            </Suspense>
           </Providers>
         </NextIntlClientProvider>
       </body>

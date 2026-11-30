@@ -8,7 +8,6 @@ import { useMutation, useQuery } from "urql";
 
 import { ErrorNote, type FormError } from "@/components/auth/fields";
 import { AskQuestion, LiveDot, LiveQuestionsQuery, VoteQuestion, useQaSignals } from "@/components/qa/qa-shared";
-import { HelpButton } from "@/components/tour/tour";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -61,7 +60,6 @@ export function LiveQa({ ticketCode }: { ticketCode: string }) {
         </div>
         <div className="flex items-center gap-2">
           <LiveDot live={live} label={live ? t("ci_live") : t("qa_connecting")} />
-          <HelpButton tour="qa" />
         </div>
       </header>
 

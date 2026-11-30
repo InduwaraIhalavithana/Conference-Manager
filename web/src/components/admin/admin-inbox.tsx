@@ -337,7 +337,7 @@ export function AdminActivity() {
   return (
     <div>
       <PageHeader title={t("nav_activity")} sub={t("admin_activity_sub")} />
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-4 flex flex-wrap items-center gap-3" data-tour="av-filters">
         <Pills
           value={actorType}
           label={t("field_who")}
@@ -371,7 +371,7 @@ export function AdminActivity() {
           ))}
         </select>
       </div>
-      <div className="overflow-hidden rounded-2xl border bg-card">
+      <div className="overflow-hidden rounded-2xl border bg-card" data-tour="av-list">
         {!page ? (
           <div className="h-48 animate-pulse bg-muted" />
         ) : page.items.length === 0 ? (

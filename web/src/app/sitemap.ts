@@ -16,7 +16,7 @@ const SitemapConferences = graphql(`
   }
 `);
 
-const PAGES = ["", "/conferences", "/about", "/contact", "/privacy", "/terms"];
+const PAGES = ["", "/conferences", "/about", "/help", "/contact", "/privacy", "/terms"];
 
 function entry(path: string): MetadataRoute.Sitemap[number] {
   const languages = Object.fromEntries(routing.locales.map((l) => [l, `${SITE_URL}/${l}${path}`]));

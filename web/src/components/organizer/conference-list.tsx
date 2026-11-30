@@ -62,7 +62,7 @@ export function ConferenceList() {
       </header>
 
       <div className="flex flex-wrap items-center gap-3" data-tour="mc-filters">
-        <div className="flex gap-1 rounded-xl bg-muted p-1" role="tablist" aria-label={t("nav_my_conferences")}>
+        <div className="flex flex-wrap gap-1 rounded-xl bg-muted p-1" role="tablist" aria-label={t("nav_my_conferences")}>
           {tabs.map((item) => (
             <button
               key={item.key}

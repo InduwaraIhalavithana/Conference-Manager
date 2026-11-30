@@ -174,12 +174,12 @@ export function SystemCard({ compact = false }: { compact?: boolean }) {
         <div className="mt-4 h-40 animate-pulse rounded-xl bg-muted" />
       ) : (
         <>
-          <ul className="mt-3 divide-y text-sm">
+          <ul className="mt-3 divide-y text-sm" data-tour="sy-health">
             <Light ok={s.mongo} label={t("sys_mongo")} detail={s.mongo ? t("sys_ok") : t("sys_down")} />
             <Light ok={s.redis} label={t("sys_redis")} detail={s.redis ? t("sys_ok") : t("sys_down")} />
             <Light ok={s.workerRunning} label={t("sys_worker")} detail={s.workerSeenAt ? t("sys_worker_seen", { time: when(s.workerSeenAt) }) : t("sys_never")} />
           </ul>
-          <dl className="mt-3 grid grid-cols-2 gap-3">
+          <dl className="mt-3 grid grid-cols-2 gap-3" data-tour="sy-numbers">
             {[
               {
                 label: t("sys_queue"),
@@ -209,7 +209,7 @@ export function SystemCard({ compact = false }: { compact?: boolean }) {
             ))}
           </dl>
           {!compact && (
-            <section aria-labelledby="jobs-h" className="mt-5">
+            <section aria-labelledby="jobs-h" className="mt-5" data-tour="sy-jobs">
               <h3 id="jobs-h" className="mb-2 font-semibold">
                 {t("sys_jobs")}
               </h3>

@@ -7,7 +7,7 @@
 Organizers publish conferences with an agenda, speakers and a venue map. Attendees register in seconds without an
 account, confirm with an emailed code and get a QR ticket; a waitlist fills free seats automatically. At the door,
 any phone scans tickets, even offline. During the event, ticket holders ask the speakers questions live; afterwards
-they rate the sessions. Administrators oversee every organizer, conference and message. Every page, email and
+they rate the sessions. Conferences that are running show as **Happening now** on the home page. Administrators oversee every organizer, conference and message. Every page, email and
 notification works in English, Sinhala and Tamil.
 
 **More projects:** [induwara-ihalavithana.vercel.app](https://induwara-ihalavithana.vercel.app)
@@ -26,6 +26,7 @@ notification works in English, Sinhala and Tamil.
 - Register in seconds, confirm the email with a 6-digit code (the seat is held for 24 hours), or join the waitlist.
 - Ticket page: QR code, add to calendar, cancel, **My agenda** (save sessions, each to your calendar).
 - **Live Q&A:** ask the speakers questions and upvote others', live.
+- **Emails that keep people on time:** the day before, about an hour before and when the conference starts.
 - **Feedback:** after check-in, rate each session and the conference; a reminder email comes the day after.
 
 **Organizers**
@@ -34,15 +35,22 @@ notification works in English, Sinhala and Tamil.
 - **Check-in desk:** camera or typed codes, live numbers from every desk, keeps working offline and syncs later.
 - **Analytics:** sign-ups by day, 15-minute arrivals, fill and turn-up, and anonymous attendee feedback.
 - **Live Q&A moderation:** questions by votes, live; mark answered or hide.
-- Notifications, settings, help with guided tours, feedback to the admin team.
+- Notifications, settings, an offer of a quick tour when new, and messages to the admin team.
 
 **Administrators**
 - Platform numbers, organizers (suspend, restore, delete), every conference (hide or show), inbox for contact
   messages and organizer feedback, activity log, and a System page (database, cache, worker, scheduled jobs).
 
+**Everyone**
+- **Help on every page:** one button opens a step-by-step guide to that page (19 guides) and a searchable Help & Support page.
+- **Language switch that keeps your place:** filters, scroll position and half-typed forms stay.
+- A warm light theme and a deep dark one, on any screen from phone to wide monitor; motion respects reduced-motion settings.
+
 <p align="center">
   <img src="docs/screenshots/analytics.jpg" alt="Analytics: fill, turn-up, sign-ups by day and arrivals" width="49%">
   <img src="docs/screenshots/live-qa.jpg" alt="Live Q&A moderation with questions sorted by votes" width="49%">
+  <img src="docs/screenshots/home-light.jpg" alt="Home page in the warm light theme" width="49%">
+  <img src="docs/screenshots/help.jpg" alt="Help and Support page with the Need help button" width="49%">
 </p>
 
 More screenshots: [docs/screenshots](docs/screenshots) (home in Sinhala, browse, ticket, organizer dashboard,
@@ -121,10 +129,10 @@ emailed. The admin signs in at `/admin/login` with `ADMIN_EMAIL` and the passwor
 
 | | Command | What |
 |---|---|---|
-| API | `uv run pytest -q` | 168 tests against real MongoDB and Redis |
+| API | `uv run pytest -q` | 176 tests against real MongoDB and Redis |
 | API | `uv run ruff check . && uv run mypy . && uv run lint-imports` | lint, strict types, architecture rules |
-| Web | `npm run lint && npm run typecheck && npm test` | ESLint, TypeScript, Vitest (translations complete, formatting) |
-| Web | `npm run e2e` | Playwright + axe accessibility checks, against a running site |
+| Web | `npm run lint && npm run typecheck && npm test` | ESLint, TypeScript, 44 Vitest tests (translations complete, page guides, formatting) |
+| Web | `npm run e2e` | 81 Playwright tests with axe accessibility checks, against a running site |
 
 GitHub Actions runs all of these on every pull request, plus a production build, `pip-audit` and `npm audit`, and
 Lighthouse (performance, accessibility, best practices and SEO each at least 90 on desktop).

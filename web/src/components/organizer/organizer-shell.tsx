@@ -7,7 +7,6 @@ import { useQuery } from "urql";
 
 import { MeQuery } from "@/components/organizer/queries";
 import { Avatar } from "@/components/site/account-menu";
-import { HelpButton, type TourName } from "@/components/tour/tour";
 import type { MeQuery as MeQueryResult } from "@/graphql/generated/graphql";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -38,23 +37,6 @@ function activeItem(pathname: string): string | undefined {
   return NAV.find((item) => (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`)))?.href;
 }
 
-/** The guided tour for a page, if it has one. */
-function tourFor(pathname: string): TourName | null {
-  const parts = pathname.split("/").filter(Boolean); // ["dashboard", ...]
-  if (parts.length === 1) return "dashboard";
-  const [, section, id, sub] = parts;
-  if (section === "check-in" || sub === "check-in") return "checkIn";
-  if (section === "analytics") return "analytics";
-  if (section === "settings") return "settings";
-  if (section === "conferences") {
-    if (!id) return "myConferences";
-    if (sub === "attendees") return "attendees";
-    if (sub === "qa") return "qaModeration";
-    if (!sub) return "editor";
-  }
-  return null;
-}
-
 /** Sidebar and account check for every /dashboard page. Signed-out visitors go to sign in, admins to /admin. */
 export function OrganizerShell({ children }: { children: ReactNode }) {
   const t = useTranslations();
@@ -78,7 +60,6 @@ export function OrganizerShell({ children }: { children: ReactNode }) {
   }
 
   const current = activeItem(pathname);
-  const tour = tourFor(pathname);
 
   return (
     <OrganizerContext value={me}>
@@ -111,14 +92,8 @@ export function OrganizerShell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          {tour && <HelpButton key={tour} tour={tour} className="mt-4 hidden w-full justify-start lg:flex" />}
         </aside>
         <div className="min-w-0">
-          {tour && (
-            <div className="mb-4 flex justify-end lg:hidden">
-              <HelpButton key={tour} tour={tour} />
-            </div>
-          )}
           {children}
         </div>
       </div>

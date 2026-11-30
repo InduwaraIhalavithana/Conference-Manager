@@ -1,6 +1,5 @@
 "use client";
 
-import { CircleHelp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -9,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
- * Guided help, ported from v2. It never starts by itself: the page shows a "Need help?" button and
- * the tour runs only when it is pressed. Each step points at an element with `data-tour="..."`;
+ * Guided help, ported from v2. It never starts by itself: it runs from the Help menu in the corner of every
+ * page (help-dock.tsx) or the one-time invitation on the dashboard. `page-tours.ts` says which page has which guide. Each step points at an element with `data-tour="..."`;
  * steps whose element is not on screen right now (an empty list, another tab) are skipped.
  *
  * Text comes from `tour_<name>_<n>_title` / `_body`, so every language has its own wording.
@@ -32,6 +31,10 @@ export const TOURS = {
   ticket: ["tk-qr", "tk-calendar", "tk-qa", "tk-agenda", "tk-feedback", "tk-cancel"],
   qa: ["qa-session", "qa-ask", "qa-list"],
   qaModeration: ["qm-session", "qm-list"],
+  home: ["hm-search", "hm-now", "hm-stats", "hm-topics", "hm-cities"],
+  browse: ["br-search", "br-topics", "br-view", "br-results"],
+  adminActivity: ["av-filters", "av-list"],
+  adminSystem: ["sy-health", "sy-numbers", "sy-jobs"],
 } as const;
 
 export type TourName = keyof typeof TOURS;
@@ -46,28 +49,11 @@ function visibleTarget(target: string): HTMLElement | null {
   return null;
 }
 
-export function HelpButton({ tour, className }: { tour: TourName; className?: string }) {
+/** The guide for one page, open until it is finished or closed. */
+export function Tour({ tour, onClose }: { tour: TourName; onClose: () => void }) {
   const t = useTranslations();
-  const [open, setOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
   const steps: Step[] = TOURS[tour].map((target, i) => ({ target, title: t(`tour_${tour}_${i + 1}_title`), body: t(`tour_${tour}_${i + 1}_body`) }));
-  return (
-    <>
-      <Button ref={trigger} type="button" variant="outline" className={cn("gap-2 rounded-xl", className)} onClick={() => setOpen(true)} aria-haspopup="dialog">
-        <CircleHelp className="size-4 text-primary" aria-hidden /> {t("tour_help")}
-        <span className="sr-only"> {t("tour_help_aria")}</span>
-      </Button>
-      {open && (
-        <Spotlight
-          steps={steps}
-          onClose={() => {
-            setOpen(false);
-            trigger.current?.focus();
-          }}
-        />
-      )}
-    </>
-  );
+  return <Spotlight steps={steps} onClose={onClose} />;
 }
 
 function Spotlight({ steps, onClose }: { steps: Step[]; onClose: () => void }) {
@@ -139,9 +125,9 @@ function Spotlight({ steps, onClose }: { steps: Step[]; onClose: () => void }) {
   let box: CSSProperties;
   if (rect) {
     const left = Math.min(Math.max(margin, rect.left), size.w - width - margin);
-    const top = Math.max(margin, Math.min(rect.top, size.h - 280));
-    if (size.h - rect.bottom > 240) box = { top: rect.bottom + margin, left };
-    else if (rect.top > 240) box = { bottom: size.h - rect.top + margin, left };
+    const top = Math.max(margin, Math.min(rect.top, size.h - 300));
+    if (size.h - rect.bottom > 300) box = { top: rect.bottom + margin, left };
+    else if (rect.top > 300) box = { bottom: size.h - rect.top + margin, left };
     // A tall target: beside it when there is room, otherwise over its lower edge.
     else if (rect.left > width + margin * 2) box = { top, left: rect.left - width - margin * 1.5 };
     else if (size.w - rect.right > width + margin * 2) box = { top, left: rect.right + margin * 1.5 };
@@ -169,7 +155,7 @@ function Spotlight({ steps, onClose }: { steps: Step[]; onClose: () => void }) {
         aria-modal="true"
         aria-labelledby="tour-title"
         aria-describedby="tour-body"
-        className="absolute space-y-3 rounded-2xl border bg-popover p-5 text-popover-foreground shadow-2xl outline-none"
+        className="absolute max-h-[calc(100dvh-2rem)] space-y-3 overflow-y-auto rounded-2xl border bg-popover p-5 text-popover-foreground shadow-2xl outline-none"
         style={{ ...box, width }}
       >
         <div className="flex items-center gap-1.5" aria-hidden>

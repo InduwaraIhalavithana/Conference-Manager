@@ -77,7 +77,7 @@ export default async function HomePage() {
               <span className="text-shine">{t("home_title_2")}</span>
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground">{t("home_subtitle")}</p>
-            <form action={`/${locale}/conferences`} method="get" role="search" className="flex max-w-xl gap-2 rounded-2xl border bg-card p-2 shadow-lg">
+            <form action={`/${locale}/conferences`} method="get" role="search" data-tour="hm-search" className="flex max-w-xl gap-2 rounded-2xl border bg-card p-2 shadow-lg">
               <label htmlFor="home-search" className="sr-only">
                 {t("search")}
               </label>
@@ -153,13 +153,13 @@ export default async function HomePage() {
 
       <Section band>
         <div className="grid gap-12 lg:grid-cols-2">
-          <div>
+          <div data-tour="hm-topics">
             <SectionHeading eyebrow={t("home_topics_eyebrow")} title={t("home_topics_title")} />
             <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-muted" />}>
               <Topics />
             </Suspense>
           </div>
-          <div>
+          <div data-tour="hm-cities">
             <SectionHeading eyebrow={t("home_cities_eyebrow")} title={t("home_cities_title")} />
             <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-muted" />}>
               <Cities />
@@ -178,6 +178,7 @@ async function LiveBadge() {
   const t = await getTranslations();
   const locale = (await getLocale()) as Locale;
   const { platformStats } = await homeData();
+  if (platformStats.registrationsThisWeek === 0) return null;
   return (
     <span className="inline-flex items-center gap-2 rounded-full border border-success/40 bg-success/10 px-3 py-1 text-sm font-semibold text-success">
       <span className="size-2 animate-pulse-dot rounded-full bg-success" aria-hidden />
@@ -211,7 +212,7 @@ async function HappeningNow() {
   const { happeningNow } = await homeData();
   if (happeningNow.length === 0) return null;
   return (
-    <section aria-labelledby="now-h" className="relative overflow-hidden border-b bg-band">
+    <section aria-labelledby="now-h" data-tour="hm-now" className="relative overflow-hidden border-b bg-band">
       <div className="mx-auto max-w-page px-4 py-10 sm:px-6">
         <div className="mb-6 flex flex-wrap items-center gap-3">
           <span className="relative flex size-3" aria-hidden>
@@ -292,7 +293,7 @@ async function Stats() {
   const t = await getTranslations();
   const { platformStats } = await homeData();
   return (
-    <dl className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
+    <dl className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6" data-tour="hm-stats">
       {STAT_TILES.map(({ key, label, icon: Icon, tone }, i) => (
         <div
           key={key}

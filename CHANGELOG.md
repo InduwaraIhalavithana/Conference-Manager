@@ -5,6 +5,11 @@ reviewed pull requests with its own tests) and merged into `master` on 2026-11-2
 
 ## v3 (in progress)
 
+### Help and support (2026-11-30)
+- A Help menu in the same corner of every page, a public Help & Support page with searchable answers, guides for Home,
+  Browse, Activity and System, and a one-time tour invitation for new organizers.
+- Three pages no longer scroll sideways on phones in Tamil.
+
 ### Site polish (2026-11-23)
 - "Happening now" on the home page; emails about an hour before a conference and when it starts.
 - Changing language keeps the theme, filters, place on the page and typed text.

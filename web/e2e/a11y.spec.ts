@@ -10,6 +10,7 @@ const PAGES = [
   "/en/c/spike-colombo-tech-summit",
   "/en/about",
   "/en/contact",
+  "/en/help",
   "/en/privacy",
   "/ta/terms",
   "/en/ticket/NO-SUCH-TICKET",

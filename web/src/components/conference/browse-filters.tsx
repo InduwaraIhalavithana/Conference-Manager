@@ -54,7 +54,7 @@ export function BrowseFilters({ cities }: { cities: string[] }) {
 
   return (
     <div className={cn("space-y-4 rounded-2xl border bg-card p-4 shadow-sm transition-opacity", pending && "opacity-70")}>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center" data-tour="br-search">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <label htmlFor="browse-q" className="sr-only">
@@ -97,7 +97,7 @@ export function BrowseFilters({ cities }: { cities: string[] }) {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t("filter_category")}>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("filter_category")} data-tour="br-topics">
         <button
           type="button"
           aria-pressed={!category}
@@ -131,8 +131,8 @@ export function BrowseFilters({ cities }: { cities: string[] }) {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-        <div className="inline-flex rounded-xl border p-1" role="group" aria-label={t("tab_upcoming")}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4" data-tour="br-view">
+        <div className="inline-flex max-w-full flex-wrap rounded-xl border p-1" role="group" aria-label={t("tab_upcoming")}>
           {(["upcoming", "past", "all"] as const).map((w) => (
             <button
               key={w}
@@ -158,7 +158,7 @@ export function BrowseFilters({ cities }: { cities: string[] }) {
             <LocateFixed className="size-4" aria-hidden />
             {t("near_me")}
           </Button>
-          <div className="inline-flex rounded-xl border p-1" role="group">
+          <div className="inline-flex max-w-full flex-wrap rounded-xl border p-1" role="group">
             <button
               type="button"
               aria-pressed={view !== "map"}

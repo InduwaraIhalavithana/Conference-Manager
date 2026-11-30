@@ -8,7 +8,6 @@ import { Suspense } from "react";
 import { AddToCalendar } from "@/components/conference/client-widgets";
 import { PrintButton, TicketActions } from "@/components/conference/ticket-actions";
 import { TicketExtras } from "@/components/conference/ticket-extras";
-import { HelpButton } from "@/components/tour/tour";
 import { Button } from "@/components/ui/button";
 import { graphql } from "@/graphql/generated";
 import { Link } from "@/i18n/navigation";
@@ -184,7 +183,6 @@ async function TicketView({ params }: { params: PageProps<"/[locale]/ticket/[cod
               </Link>
             </Button>
             {showQr && <PrintButton />}
-            <HelpButton tour="ticket" />
           </div>
           {canCancel && (
             <div className="border-t pt-4 print:hidden" data-tour="tk-cancel">

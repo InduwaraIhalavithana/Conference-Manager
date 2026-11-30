@@ -37,6 +37,7 @@ and whether they are allowed.
 - **Feedback:** after being checked in, rate each session and the whole conference; a reminder email comes the
   day after.
 - **Three languages:** English, Sinhala and Tamil everywhere, plus light and dark themes.
+- **Help everywhere:** a Help button on every page with a guide to that page, and a Help & Support page with searchable answers.
 
 ### For organizers
 - **Dashboard** with live numbers (registrations, check-ins, waitlist) and recent activity.

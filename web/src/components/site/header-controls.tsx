@@ -22,6 +22,7 @@ export const NAV = [
   { href: "/", key: "nav_home" },
   { href: "/conferences", key: "nav_conferences" },
   { href: "/about", key: "nav_about" },
+  { href: "/help", key: "nav_help" },
   { href: "/contact", key: "nav_contact" },
 ] as const;
 
@@ -42,7 +43,7 @@ export function NavLinksFallback() {
 function NavLinksFor({ pathname }: { pathname: string | null }) {
   const t = useTranslations();
   return (
-    <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+    <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
       {NAV.map((item) => (
         <Link
           key={item.href}
@@ -144,7 +145,7 @@ export function MobileMenu() {
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden" aria-label={t("open_menu")}>
+        <Button variant="ghost" size="icon" className="lg:hidden" aria-label={t("open_menu")}>
           <Menu className="size-5" aria-hidden />
         </Button>
       </SheetTrigger>
@@ -184,7 +185,7 @@ export function LanguageSwitcherFallback() {
 
 export function MobileMenuFallback() {
   return (
-    <Button variant="ghost" size="icon" className="md:hidden" disabled>
+    <Button variant="ghost" size="icon" className="lg:hidden" disabled>
       <Menu className="size-5" aria-hidden />
     </Button>
   );

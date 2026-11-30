@@ -7,6 +7,7 @@ import { useQuery } from "urql";
 import { NotificationRow } from "@/components/site/account-menu";
 import { NotificationsQuery } from "@/components/organizer/queries";
 import { useOrganizer } from "@/components/organizer/organizer-shell";
+import { TourInvite } from "@/components/tour/tour-invite";
 import { Button } from "@/components/ui/button";
 import { graphql } from "@/graphql/generated";
 import { Link } from "@/i18n/navigation";
@@ -90,6 +91,8 @@ export function DashboardHome() {
           </Link>
         </Button>
       </header>
+
+      <TourInvite organizerId={me.id} createdAt={me.createdAt} />
 
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4" data-tour="dash-stats">
         {stats.map((s, i) => (

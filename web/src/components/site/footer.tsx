@@ -33,6 +33,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link className="hover:text-foreground" href="/help">
+                {t("support_title")}
+              </Link>
+            </li>
+            <li>
               <Link className="hover:text-foreground" href="/contact">
                 {t("nav_contact")}
               </Link>
@@ -64,7 +69,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t">
-        <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-muted-foreground sm:px-6">
+        <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-2 px-4 pb-20 pt-4 text-xs text-muted-foreground sm:px-6">
           <span>
             © <CurrentYear /> ConferenceHub. {t("footer_rights")}
           </span>

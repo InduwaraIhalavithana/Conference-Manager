@@ -48,7 +48,9 @@ export default async function ConferencesPage({ searchParams }: PageProps<"/[loc
             </div>
           }
         >
-          <Results searchParams={searchParams} />
+          <div data-tour="br-results">
+            <Results searchParams={searchParams} />
+          </div>
         </Suspense>
       </div>
     </>

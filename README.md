@@ -13,7 +13,7 @@ notification works in English, Sinhala and Tamil.
 **More projects:** [induwara-ihalavithana.vercel.app](https://induwara-ihalavithana.vercel.app)
 
 <p align="center">
-  <img src="docs/screenshots/home.jpg" alt="Home page with this week's registrations and the next conference" width="49%">
+  <img src="docs/screenshots/home.jpg" alt="Home page with the next conference and its countdown" width="49%">
   <img src="docs/screenshots/conference.jpg" alt="A conference page with its agenda and registration" width="49%">
 </p>
 

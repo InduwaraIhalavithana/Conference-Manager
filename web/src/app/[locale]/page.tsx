@@ -178,6 +178,7 @@ async function LiveBadge() {
   const t = await getTranslations();
   const locale = (await getLocale()) as Locale;
   const { platformStats } = await homeData();
+  if (platformStats.registrationsThisWeek === 0) return null;
   return (
     <span className="inline-flex items-center gap-2 rounded-full border border-success/40 bg-success/10 px-3 py-1 text-sm font-semibold text-success">
       <span className="size-2 animate-pulse-dot rounded-full bg-success" aria-hidden />

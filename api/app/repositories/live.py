@@ -36,4 +36,4 @@ async def listen(
                 yield json.loads(message["data"])
     finally:
         await pubsub.unsubscribe()
-        await pubsub.aclose()  # type: ignore[no-untyped-call]
+        await pubsub.aclose()

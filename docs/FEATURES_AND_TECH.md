@@ -156,7 +156,7 @@ and whether they are allowed.
 | **npm + Node.js** | JavaScript package manager and runtime | Installs and runs the website tools. |
 | **Docker + Docker Compose** | Runs MongoDB and Redis in containers | One command starts both databases, identical on every computer, without installing them. |
 | **Git + GitHub** | Version history and code hosting | Every change is reviewed in a pull request and can be undone. |
-| **GitHub Actions** | Automatic checks on GitHub | Runs all tests, checks and audits on every pull request before anything reaches `master`. |
+| **GitHub Actions** | Automatic checks on GitHub | Runs all tests, checks and audits on every pull request before anything reaches `main`. |
 | **Dependabot** | Automatic update suggestions | Opens pull requests when libraries have updates or security fixes. |
 | **Windows .bat scripts** | Double-click launchers | `setup.bat` installs everything once; `start-services.bat` and `stop-services.bat` start and stop all five services. |
 

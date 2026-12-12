@@ -2,7 +2,7 @@
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 import { print } from "graphql";
 
-const API_URL = process.env.API_URL ?? "http://127.0.0.1:8003";
+const API_URL = process.env.API_URL ?? "http://127.0.0.1:8100";
 
 export class GraphQLRequestError extends Error {}
 

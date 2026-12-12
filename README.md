@@ -114,12 +114,12 @@ cd api
 cp .env.example .env                                     # set SECRET_KEY and ADMIN_INITIAL_PASSWORD
 uv sync
 uv run python -m scripts.seed_demo --yes --password "<choose one>"   # optional: realistic demo data
-uv run uvicorn app.main:app --port 8003                  # API (GraphiQL at /graphql)
+uv run uvicorn app.main:app --port 8100                  # API (GraphiQL at /graphql)
 uv run arq app.worker.WorkerSettings                     # worker, in a second terminal
 
 cd ../web
 npm install
-npm run dev                                              # http://localhost:3100
+npm run dev                                              # http://localhost:8101
 ```
 
 Emails go to the API log unless Gmail credentials are set (`api/.env`); demo and example addresses are never

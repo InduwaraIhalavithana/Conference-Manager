@@ -20,8 +20,8 @@ powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='cm
 call :sleep 1
 
 REM -- Step 2: Anything still listening on our ports (by PID, so other projects are safe)
-echo  Cleaning up leftover processes on ports 8003, 3100...
-for %%P in (8003 3100) do (
+echo  Cleaning up leftover processes on ports 8100, 8101...
+for %%P in (8100 8101) do (
     for /f "tokens=5" %%i in ('netstat -ano 2^>nul ^| findstr /L ":%%P " ^| findstr /L "LISTENING"') do (
         if not "%%i"=="" taskkill /F /T /PID %%i >nul 2>&1
     )
@@ -46,7 +46,7 @@ call :sleep 1
 REM -- Step 4: Verify
 echo.
 set "REMAINING=0"
-for %%P in (8003 3100) do (
+for %%P in (8100 8101) do (
     netstat -ano 2>nul | findstr /L ":%%P " | findstr /L "LISTENING" >nul
     if not errorlevel 1 (
         echo  [!] Port %%P still in use.

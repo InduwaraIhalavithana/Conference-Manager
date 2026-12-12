@@ -36,7 +36,7 @@ if errorlevel 1 (
 )
 
 REM -- Ports free?
-for %%P in (8003 3100) do (
+for %%P in (8100 8101) do (
     netstat -ano 2>nul | findstr /L ":%%P " | findstr /L "LISTENING" >nul
     if not errorlevel 1 (
         echo  [!] Port %%P is already in use.
@@ -66,25 +66,25 @@ if errorlevel 1 (
 )
 echo        MongoDB and Redis are ready.
 
-echo  [2/4] Starting API            ^| port 8003
-start "ConferenceHub | API :8003" cmd /c ""%ROOT%scripts\_run_api.bat""
-call :wait_for http://127.0.0.1:8003/health "API"
+echo  [2/4] Starting API            ^| port 8100
+start "ConferenceHub | API :8100" cmd /c ""%ROOT%scripts\_run_api.bat""
+call :wait_for http://127.0.0.1:8100/health "API"
 
 echo  [3/4] Starting worker         ^| emails + timed jobs
 start "ConferenceHub | Worker" cmd /c ""%ROOT%scripts\_run_worker.bat""
 echo        Worker window opened.
 
-echo  [4/4] Starting website        ^| port 3100
-start "ConferenceHub | Web :3100" cmd /c ""%ROOT%scripts\_run_web.bat""
-call :wait_for http://127.0.0.1:3100/en "Website"
+echo  [4/4] Starting website        ^| port 8101
+start "ConferenceHub | Web :8101" cmd /c ""%ROOT%scripts\_run_web.bat""
+call :wait_for http://127.0.0.1:8101/en "Website"
 
 echo.
 echo  ============================================================
 echo    All services launched in separate windows.
 echo.
-echo    Website      :  http://localhost:3100
-echo    GraphQL API  :  http://localhost:8003/graphql
-echo    API health   :  http://localhost:8003/health
+echo    Website      :  http://localhost:8101
+echo    GraphQL API  :  http://localhost:8100/graphql
+echo    API health   :  http://localhost:8100/health
 echo.
 echo    Run stop-services.bat to shut everything down.
 echo  ============================================================

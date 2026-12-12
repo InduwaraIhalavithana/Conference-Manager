@@ -9,7 +9,7 @@ v2's frontend is a React single-page app built with Vite. Public conference page
 
 ## Decision
 
-Use Next.js 16 (App Router, React Server Components, TypeScript) with Tailwind CSS. Public pages are server components that call the GraphQL API on the server and send finished HTML; data that must be fresh streams in through `<Suspense>`. Organizer and admin screens are client components. The app lives in `web/`, runs on port 3100 locally, and uses npm.
+Use Next.js 16 (App Router, React Server Components, TypeScript) with Tailwind CSS. Public pages are server components that call the GraphQL API on the server and send finished HTML; data that must be fresh streams in through `<Suspense>`. Organizer and admin screens are client components. The app lives in `web/`, runs on port 8101 locally, and uses npm.
 
 ## Why, honestly
 

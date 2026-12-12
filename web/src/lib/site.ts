@@ -10,4 +10,4 @@ export const CREATOR = {
 /** The date the privacy policy and terms last changed (ISO, Colombo). */
 export const LEGAL_UPDATED = "2026-11-22T12:00:00+05:30";
 
-export const SITE_URL = process.env.SITE_URL ?? "http://localhost:3100";
+export const SITE_URL = process.env.SITE_URL ?? "http://localhost:8101";

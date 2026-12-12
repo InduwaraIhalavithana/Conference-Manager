@@ -1,5 +1,5 @@
 @echo off
-title ConferenceHub ^| Web :3100
+title ConferenceHub ^| Web :8101
 cd /d "%~dp0..\web"
 call npm run dev
 pause

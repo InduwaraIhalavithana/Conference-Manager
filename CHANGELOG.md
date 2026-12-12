@@ -5,6 +5,9 @@ reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 
 ## v3 (in progress)
 
+### Local ports (2026-12-12)
+- Website 8101, API 8100, MongoDB 8102, Redis 8103, so all local projects can run side by side.
+
 ### Help and support (2026-11-30)
 - A Help menu in the same corner of every page, a public Help & Support page with searchable answers, guides for Home,
   Browse, Activity and System, and a one-time tour invitation for new organizers.

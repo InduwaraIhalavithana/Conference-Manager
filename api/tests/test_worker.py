@@ -25,7 +25,7 @@ from tests.test_uploads import image_bytes, upload
 
 SAMPLE_PARAMS = {
     "name": "Nimal <b>Silva</b>", "title": "Galle Lit Fest", "code": "123456", "minutes": 15, "hours": 24,
-    "link": "http://localhost:3100/ticket/ABCDEFGHJKMN", "date": "2027-01-06", "venue": "Fort Hall, Galle",
+    "link": "http://localhost:8101/ticket/ABCDEFGHJKMN", "date": "2027-01-06", "venue": "Fort Hall, Galle",
     "ticket": "ABCDEFGHJKMN", "position": 3, "subject": "Map pins", "quote": "Thanks, <i>fixed</i> now.",
 }  # fmt: skip
 

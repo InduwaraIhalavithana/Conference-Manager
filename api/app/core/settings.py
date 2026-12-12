@@ -15,14 +15,14 @@ class Settings(BaseSettings):
     environment: Literal["development", "test", "production"] = "development"
     secret_key: SecretStr
 
-    mongo_url: str = "mongodb://localhost:27017/?replicaSet=rs0&directConnection=true"
+    mongo_url: str = "mongodb://localhost:8102/?replicaSet=rs0&directConnection=true"
     mongo_db: str = "conferencehub"
-    redis_url: str = "redis://127.0.0.1:6379/0"  # 127.0.0.1, not localhost: on Windows localhost tries IPv6 first
+    redis_url: str = "redis://127.0.0.1:8103/0"  # 127.0.0.1, not localhost: on Windows localhost tries IPv6 first
     # Prefix for every Redis key, so tests (and several apps on one Redis) never collide.
     redis_prefix: str = "cm3"
 
-    frontend_url: str = "http://localhost:3100"
-    cors_origins: list[str] = ["http://localhost:3100"]
+    frontend_url: str = "http://localhost:8101"
+    cors_origins: list[str] = ["http://localhost:8101"]
     cookie_secure: bool = False
 
     access_token_minutes: int = 15

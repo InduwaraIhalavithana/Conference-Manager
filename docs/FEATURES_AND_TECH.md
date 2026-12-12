@@ -11,8 +11,8 @@ Think of ConferenceHub as a restaurant:
 
 | Part | Restaurant version | In ConferenceHub |
 | --- | --- | --- |
-| **Website** (`web/`) | The dining room and the menu people see | Next.js app at `localhost:3100` |
-| **API** (`api/`) | The kitchen that takes orders and checks the rules | FastAPI + GraphQL at `localhost:8003` |
+| **Website** (`web/`) | The dining room and the menu people see | Next.js app at `localhost:8101` |
+| **API** (`api/`) | The kitchen that takes orders and checks the rules | FastAPI + GraphQL at `localhost:8100` |
 | **Database** | The pantry where everything is stored | MongoDB |
 | **Fast memory** | The order board on the kitchen wall | Redis |
 | **Worker** | The helper who does jobs in the back, on a schedule | ARQ worker (emails, reminders, nightly checks) |
@@ -170,4 +170,4 @@ and whether they are allowed.
 | `start-services.bat` | Starts Docker Desktop if needed, then MongoDB + Redis, the API, the worker and the website, each in its own window, and waits until each answers. |
 | `stop-services.bat` | Closes the API, worker and website windows and stops MongoDB + Redis (data is kept). `stop-services.bat /keepdb` leaves the databases running. |
 
-Addresses: website `http://localhost:3100`, GraphQL API `http://localhost:8003/graphql`.
+Addresses: website `http://localhost:8101`, GraphQL API `http://localhost:8100/graphql`.

@@ -15,7 +15,7 @@ jobs:
       redis:
         image: redis:7-alpine
         ports:
-          - 6379:6379
+          - 8103:6379
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 5s
@@ -33,7 +33,7 @@ jobs:
       - name: Start MongoDB 7
         working-directory: .
         run: |
-          docker run -d --name mongo -p 27017:27017 mongo:7 --replSet rs0 --bind_ip_all
+          docker run -d --name mongo -p 8102:27017 mongo:7 --replSet rs0 --bind_ip_all
           for i in $(seq 1 30); do
             docker exec mongo mongosh --quiet --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]}).ok" && break
             sleep 2
@@ -123,7 +123,7 @@ jobs:
       redis:
         image: redis:7-alpine
         ports:
-          - 6379:6379
+          - 8103:6379
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 5s
@@ -133,8 +133,8 @@ jobs:
     env:
       SECRET_KEY: ci-e2e-secret-key-that-is-long-enough-123
       EMAIL_DELIVERY: log
-      API_URL: http://127.0.0.1:8003
-      SITE_URL: http://localhost:3100
+      API_URL: http://127.0.0.1:8100
+      SITE_URL: http://localhost:8101
       # A throw-away organizer and admin in the throw-away CI database (scripts/e2e_account.py); not real accounts.
       E2E_ORGANIZER_EMAIL: e2e.organizer@example.com
       E2E_ORGANIZER_PASSWORD: ci-only-e2e-organizer-pass
@@ -148,7 +148,7 @@ jobs:
 
       - name: Start MongoDB 7 (single-node replica set)
         run: |
-          docker run -d --name mongo -p 27017:27017 mongo:7 --replSet rs0 --bind_ip_all
+          docker run -d --name mongo -p 8102:27017 mongo:7 --replSet rs0 --bind_ip_all
           for i in $(seq 1 30); do
             docker exec mongo mongosh --quiet --eval "rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]}).ok" && break
             sleep 2
@@ -170,8 +170,8 @@ jobs:
           uv sync --locked
           uv run python -m scripts.seed_spike
           uv run python -m scripts.e2e_account
-          nohup uv run uvicorn app.main:app --host 127.0.0.1 --port 8003 > /tmp/api.log 2>&1 &
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8003/health && exit 0; sleep 1; done
+          nohup uv run uvicorn app.main:app --host 127.0.0.1 --port 8100 > /tmp/api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8100/health && exit 0; sleep 1; done
           cat /tmp/api.log; exit 1
 
       - uses: actions/setup-node@v7
@@ -187,7 +187,7 @@ jobs:
           npx playwright install --with-deps chromium
           npm run build
           nohup npm start > /tmp/web.log 2>&1 &
-          for i in $(seq 1 30); do curl -sf http://localhost:3100/en > /dev/null && exit 0; sleep 1; done
+          for i in $(seq 1 30); do curl -sf http://localhost:8101/en > /dev/null && exit 0; sleep 1; done
           cat /tmp/web.log; exit 1
 
       - name: Playwright

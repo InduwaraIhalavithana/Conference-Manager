@@ -2,11 +2,11 @@
   "ci": {
     "collect": {
       "url": [
-        "http://localhost:3100/en",
-        "http://localhost:3100/en/conferences",
-        "http://localhost:3100/en/c/spike-colombo-tech-summit",
-        "http://localhost:3100/si/about",
-        "http://localhost:3100/ta/contact"
+        "http://localhost:8101/en",
+        "http://localhost:8101/en/conferences",
+        "http://localhost:8101/en/c/spike-colombo-tech-summit",
+        "http://localhost:8101/si/about",
+        "http://localhost:8101/ta/contact"
       ],
       "numberOfRuns": 3,
       "settings": {

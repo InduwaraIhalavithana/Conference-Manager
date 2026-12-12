@@ -5,7 +5,7 @@ next-intl for English, Sinhala and Tamil (`/en`, `/si`, `/ta`). See the [project
 
 ```bash
 npm install
-npm run dev          # http://localhost:3100 (needs the API on :8003, see ../api/README.md)
+npm run dev          # http://localhost:8101 (needs the API on :8100, see ../api/README.md)
 npm run codegen      # GraphQL types from src/graphql/schema.graphql (export it with `uv run python -m scripts.export_schema` in ../api)
 npm run lint
 npm run typecheck
@@ -48,9 +48,9 @@ Organizer, admin, conference and ticket pages have a **Need help?** button that 
 
 | Variable | Default | Used for |
 |---|---|---|
-| `API_URL` | `http://127.0.0.1:8003` | Where server components send GraphQL, and where `/api/*` is proxied (so cookies are first-party) |
-| `SITE_URL` | `http://localhost:3100` | Absolute links in metadata, the sitemap and share images |
-| `E2E_BASE_URL` | `http://localhost:3100` | The site Playwright tests |
+| `API_URL` | `http://127.0.0.1:8100` | Where server components send GraphQL, and where `/api/*` is proxied (so cookies are first-party) |
+| `SITE_URL` | `http://localhost:8101` | Absolute links in metadata, the sitemap and share images |
+| `E2E_BASE_URL` | `http://localhost:8101` | The site Playwright tests |
 | `E2E_ORGANIZER_EMAIL`, `E2E_ORGANIZER_PASSWORD` | `e2e.organizer@example.com`, none | The test organizer Playwright signs in as; create it with `uv run python -m scripts.e2e_account` in `../api` (refuses to run in production). Without a password the organizer tests are skipped. |
 | `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD` | `e2e.admin@example.com`, none | A throw-away test admin, made by the same script when `E2E_ADMIN_PASSWORD` is set (never the real admin). Without it the admin tests are skipped. |
 

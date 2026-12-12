@@ -141,7 +141,7 @@ Lighthouse (performance, accessibility, best practices and SEO each at least 90 
 
 ## Versions
 
-This is **v3**, a rewrite built phase by phase and merged into `master` on 2026-11-23 (see the [changelog](CHANGELOG.md)).
+This is **v3**, a rewrite built phase by phase and merged into `main` on 2026-11-23 (see the [changelog](CHANGELOG.md)).
 It replaced v2 (FastAPI + SQLAlchemy + PostgreSQL + React/Vite).
 
 ## Creator

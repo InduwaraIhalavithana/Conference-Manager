@@ -1,4 +1,4 @@
-# Weekly update PRs, opened against the default branch (master). Releases wait 7 days (cooldown) so a broken or
+# Weekly update PRs, opened against the default branch (main). Releases wait 7 days (cooldown) so a broken or
 # hijacked version is usually caught by others first.
 version: 2
 updates:

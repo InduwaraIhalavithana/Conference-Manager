@@ -1,7 +1,7 @@
 # Changelog
 
 v3 is a rewrite of ConferenceHub on new technology, built on a `v3` branch phase by phase (each phase one or more
-reviewed pull requests with its own tests) and merged into `master` on 2026-11-23.
+reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 
 ## v3 (in progress)
 

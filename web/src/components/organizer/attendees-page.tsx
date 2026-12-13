@@ -160,10 +160,10 @@ export function AttendeesPage({ id }: { id: string }) {
             { label: t("stat_seats_taken"), value: counters.registered, tone: "text-primary" },
             { label: t("stat_confirmed"), value: counters.confirmed, tone: "text-success" },
             { label: t("stat_waitlisted"), value: counters.waitlisted, tone: "text-warning" },
-            { label: t("stat_checked_in"), value: counters.checkedIn, tone: "text-violet-500" },
+            { label: t("stat_checked_in"), value: counters.checkedIn, tone: "text-primary" },
           ].map((s) => (
             <div key={s.label} className="flex flex-col-reverse rounded-2xl border bg-card p-4">
-              <dt className="text-sm text-muted-foreground">{s.label}</dt>
+              <dt className="text-xs text-muted-foreground xl:text-sm">{s.label}</dt>
               <dd className={cn("text-2xl font-extrabold tabular-nums", s.tone)}>{formatNumber(s.value, locale)}</dd>
             </div>
           ))}
@@ -304,7 +304,7 @@ function AttendeeRow({ attendee: a, conferenceId, timezone, onChanged }: { atten
         <div className="flex flex-wrap items-center gap-1.5">
           <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", STATUS_STYLE[a.status])}>{statusLabel}</span>
           {a.checkedInAt && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-violet-500/15 px-2 py-0.5 text-xs font-semibold text-violet-600 dark:text-violet-300">
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-2 py-0.5 text-xs font-semibold text-primary">
               <UserCheck className="size-3" aria-hidden /> {t("checked_in")}
             </span>
           )}

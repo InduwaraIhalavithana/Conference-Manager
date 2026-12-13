@@ -36,10 +36,10 @@ export async function LegalPage({ prefix, sections }: { prefix: "privacy" | "ter
             ))}
           </ol>
         </nav>
-        {/* Two columns of sections on wide screens keeps each line a comfortable reading length. */}
-        <div className="grid items-start gap-5 xl:grid-cols-2">
+        {/* One sheet of text, kept to a comfortable reading width. */}
+        <div className="max-w-4xl divide-y rounded-3xl border bg-card px-6">
           {items.map((s, i) => (
-            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="scroll-mt-24 rounded-3xl border bg-card p-6">
+            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="scroll-mt-24 py-6">
               <h2 id={`${s.id}-h`} className="flex items-center gap-3 text-xl font-bold">
                 <span className="inline-flex size-8 items-center justify-center rounded-xl bg-primary/12 text-sm text-primary">{i + 1}</span>
                 {s.title}
@@ -51,7 +51,7 @@ export async function LegalPage({ prefix, sections }: { prefix: "privacy" | "ter
               </div>
             </section>
           ))}
-          <p className="rounded-2xl bg-primary/8 p-4 text-sm xl:col-span-2">
+          <p className="py-4 text-sm">
             {t.rich("legal_questions", {
               email: CONTACT_EMAIL,
               mail: (chunks) => (

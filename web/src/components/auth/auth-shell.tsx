@@ -1,20 +1,13 @@
 import { CheckCircle2, type LucideIcon } from "lucide-react";
-import { getLocale, getTranslations } from "next-intl/server";
-import { type ReactNode, Suspense } from "react";
+import type { ReactNode } from "react";
 
-import { graphql } from "@/graphql/generated";
-import type { Locale } from "@/i18n/routing";
-import { formatNumber } from "@/lib/format";
-import { query } from "@/lib/graphql/server";
+import { CoverArt } from "@/components/conference/cover-art";
 import { cn } from "@/lib/utils";
 
-const AuthStats = graphql(`
-  query AuthStats {
-    platformStats { upcomingConferences registeredAttendees organizers }
-  }
-`);
+/* Six of the drawn covers, so the panel shows what the site is about. */
+const ART = ["TECH", "ARTS", "BUSINESS", "SCIENCE", "EDUCATION", "HEALTH"] as const;
 
-/** Two panels: why to sign in (with live numbers) on one side, the form on the other. */
+/** Two panels: why to sign in on one side, the form on the other. */
 export function AuthShell({
   icon: Icon,
   title,
@@ -33,65 +26,34 @@ export function AuthShell({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto grid max-w-page px-4 py-10 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-16">
-      <aside
-        className={cn(
-          "relative hidden overflow-hidden rounded-l-3xl p-10 text-white lg:block",
-          admin ? "bg-gradient-to-br from-slate-800 via-slate-900 to-indigo-950" : "bg-gradient-to-br from-brand via-sky-700 to-brand-2",
-        )}
-      >
-        <div className="absolute -right-16 -top-16 size-64 rounded-full bg-white/10 blur-2xl" aria-hidden />
-        <div className="absolute -bottom-20 -left-10 size-72 rounded-full bg-white/10 blur-3xl" aria-hidden />
-        <div className="relative">
+    <div className="mx-auto grid max-w-page grid-cols-[minmax(0,1fr)] px-4 py-10 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-16">
+      <aside className={cn("hidden flex-col overflow-hidden rounded-l-3xl text-white lg:flex", admin ? "bg-slate-900" : "bg-indigo-950")}>
+        <div className="p-10 pb-8">
           <h2 className="text-3xl font-extrabold leading-tight">{sideTitle}</h2>
           <ul className="mt-6 space-y-3">
-            {points.map((point, i) => (
-              <li key={point} className="flex animate-rise gap-2.5" style={{ animationDelay: `${150 + i * 90}ms` }}>
-                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-white/90" aria-hidden /> {point}
+            {points.map((point) => (
+              <li key={point} className="flex gap-2.5">
+                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-sky-300" aria-hidden /> {point}
               </li>
             ))}
           </ul>
-          <Suspense fallback={<StatsRow values={null} />}>
-            <Stats />
-          </Suspense>
+        </div>
+        <div className="grid min-h-48 flex-1 grid-cols-3 grid-rows-2" aria-hidden>
+          {ART.map((category) => (
+            <div key={category} className="relative overflow-hidden">
+              <CoverArt category={category} seed={`side-${category}`} className="absolute inset-0" />
+            </div>
+          ))}
         </div>
       </aside>
       <section className="rounded-3xl border bg-card p-6 shadow-xl shadow-primary/5 sm:p-10 lg:rounded-l-none xl:px-16 2xl:px-24">
-        <span
-          className={cn(
-            "inline-flex size-12 items-center justify-center rounded-2xl text-white shadow-lg",
-            admin ? "bg-gradient-to-br from-slate-700 to-indigo-900" : "bg-gradient-to-br from-brand to-brand-2",
-          )}
-        >
+        <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
           <Icon className="size-6" aria-hidden />
         </span>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight">{title}</h1>
+        <h1 className="mt-4 break-words text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
         <p className="mt-1 text-muted-foreground">{subtitle}</p>
         <div className="mt-7">{children}</div>
       </section>
     </div>
-  );
-}
-
-async function Stats() {
-  const values = await query(AuthStats)
-    .then(({ platformStats: s }) => [s.upcomingConferences, s.registeredAttendees, s.organizers])
-    .catch(() => null);
-  return <StatsRow values={values} />;
-}
-
-async function StatsRow({ values }: { values: number[] | null }) {
-  const t = await getTranslations();
-  const locale = (await getLocale()) as Locale;
-  const labels = [t("stat_upcoming"), t("stat_attendees"), t("stat_organizers")];
-  return (
-    <dl className="mt-10 grid grid-cols-3 gap-3">
-      {labels.map((label, i) => (
-        <div key={label} className="flex flex-col-reverse rounded-2xl bg-white/12 p-3 backdrop-blur">
-          <dt className="text-xs text-white/85">{label}</dt>
-          <dd className="text-2xl font-extrabold tabular-nums">{values ? formatNumber(values[i], locale) : "–"}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }

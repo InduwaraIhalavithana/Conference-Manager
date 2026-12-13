@@ -1,24 +1,14 @@
-import { Accessibility, CalendarDays, Check, Code2, Compass, Languages, Lock, Mail, Mic, ShieldCheck, UserCog, Users, Zap } from "lucide-react";
+import { Accessibility, Check, Code2, Compass, Languages, Lock, Mail, ShieldCheck, UserCog, Users, Zap } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Suspense } from "react";
 
 import { Section } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
-import { graphql } from "@/graphql/generated";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { formatNumber } from "@/lib/format";
-import { query } from "@/lib/graphql/server";
 import { CONTACT_EMAIL, CREATOR } from "@/lib/site";
 import { alternates } from "@/lib/seo";
-
-const AboutStats = graphql(`
-  query AboutStats {
-    platformStats { upcomingConferences registeredAttendees organizers speakers }
-  }
-`);
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -29,9 +19,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AboutPage() {
   const t = await getTranslations();
   const roles = [
-    { icon: UserCog, title: t("about_role_org"), points: [1, 2, 3, 4].map((n) => t(`about_role_org_${n}`)), tone: "from-sky-500 to-blue-600" },
-    { icon: Users, title: t("about_role_att"), points: [1, 2, 3, 4].map((n) => t(`about_role_att_${n}`)), tone: "from-emerald-500 to-teal-600" },
-    { icon: ShieldCheck, title: t("about_role_admin"), points: [1, 2, 3, 4].map((n) => t(`about_role_admin_${n}`)), tone: "from-violet-500 to-fuchsia-600" },
+    { icon: UserCog, title: t("about_role_org"), points: [1, 2, 3, 4].map((n) => t(`about_role_org_${n}`)) },
+    { icon: Users, title: t("about_role_att"), points: [1, 2, 3, 4].map((n) => t(`about_role_att_${n}`)) },
+    { icon: ShieldCheck, title: t("about_role_admin"), points: [1, 2, 3, 4].map((n) => t(`about_role_admin_${n}`)) },
   ];
   const values = [
     { icon: Languages, title: t("about_value_lang"), body: t("about_value_lang_body") },
@@ -42,13 +32,12 @@ export default async function AboutPage() {
 
   return (
     <>
-      <section className="relative overflow-hidden border-b bg-hero">
-        <div className="mx-auto grid max-w-page grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-20">
+      <section className="border-b bg-hero">
+        <div className="mx-auto grid max-w-page grid-cols-[minmax(0,1fr)] items-center gap-8 px-4 py-10 sm:px-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
           <div className="animate-lift">
-            <p className="text-sm font-bold uppercase tracking-widest text-primary">{t("nav_about")}</p>
-            <h1 className="mt-2 break-words text-4xl font-extrabold tracking-tight max-sm:[&:lang(ta)]:text-2xl sm:text-5xl">{t("about_title")}</h1>
-            <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{t("about_lead")}</p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            <h1 className="break-words text-3xl font-extrabold tracking-tight sm:text-4xl">{t("about_title")}</h1>
+            <p className="mt-4 text-muted-foreground">{t("about_lead")}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild size="lg" className="rounded-xl">
                 <Link href="/conferences">
                   <Compass className="size-4" aria-hidden /> {t("browse_conferences")}
@@ -61,57 +50,34 @@ export default async function AboutPage() {
               </Button>
             </div>
           </div>
-          <Suspense fallback={<StatsGrid values={null} />}>
-            <Stats />
-          </Suspense>
-        </div>
-      </section>
-
-      <Section band>
-        <div className="grid gap-6 rounded-3xl border bg-card p-8 lg:grid-cols-[1fr_1.4fr] lg:p-10">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-widest text-primary">{t("about_mission_eyebrow")}</p>
-            <h2 className="mt-1 text-3xl font-extrabold tracking-tight">{t("about_mission_title")}</h2>
+          <div className="grid grid-cols-[minmax(0,1fr)] divide-y rounded-3xl border bg-card md:grid-cols-[repeat(3,minmax(0,1fr))] md:divide-x md:divide-y-0">
+            {roles.map((r) => (
+              <article key={r.title} className="p-5">
+                <h2 className="flex flex-wrap items-center gap-2 text-lg font-bold">
+                  <r.icon className="size-5 shrink-0 text-primary" aria-hidden /> {r.title}
+                </h2>
+                <ul className="mt-3 space-y-2 text-sm">
+                  {r.points.map((p) => (
+                    <li key={p} className="flex gap-2">
+                      <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden /> {p}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
           </div>
-          <p className="text-lg leading-relaxed text-muted-foreground">{t("about_mission_body")}</p>
         </div>
-      </Section>
-
-      <Section>
-        <h2 className="mb-8 text-3xl font-extrabold tracking-tight">{t("about_roles_title")}</h2>
-        <div className="grid gap-5 lg:grid-cols-3">
-          {roles.map((r) => (
-            <article key={r.title} className="group rounded-3xl border bg-card p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
-              <span className={`inline-flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br ${r.tone} text-white shadow-lg`}>
-                <r.icon className="size-6" aria-hidden />
-              </span>
-              <h3 className="mt-4 text-xl font-bold">{r.title}</h3>
-              <ul className="mt-3 space-y-2 text-sm">
-                {r.points.map((p) => (
-                  <li key={p} className="flex gap-2">
-                    <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden /> {p}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </Section>
-
-      <Section band>
-        <h2 className="mb-8 text-3xl font-extrabold tracking-tight">{t("about_values_title")}</h2>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mx-auto grid max-w-page grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-4 border-t px-4 py-5 sm:grid-cols-[repeat(2,minmax(0,1fr))] sm:px-6 xl:grid-cols-[repeat(4,minmax(0,1fr))]">
           {values.map((v) => (
-            <div key={v.title} className="rounded-3xl border bg-card p-6 transition hover:-translate-y-1 hover:shadow-lg">
-              <span className="inline-flex size-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-                <v.icon className="size-5" aria-hidden />
-              </span>
-              <h3 className="mt-3 text-lg font-bold">{v.title}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{v.body}</p>
+            <div key={v.title}>
+              <dt className="flex items-center gap-3 font-bold">
+                <v.icon className="size-5 shrink-0 text-primary" aria-hidden /> {v.title}
+              </dt>
+              <dd className="pl-8 text-sm text-muted-foreground">{v.body}</dd>
             </div>
           ))}
-        </div>
-      </Section>
+        </dl>
+      </section>
 
       <Section>
         <div id="creator" className="grid scroll-mt-24 items-center gap-8 rounded-3xl border bg-card p-6 md:grid-cols-[280px_1fr] md:p-10">
@@ -145,47 +111,20 @@ export default async function AboutPage() {
         </div>
       </Section>
 
-      <Section className="pt-0">
-        <div className="flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-gradient-to-r from-brand to-brand-2 p-8 text-white shadow-xl">
+      <section className="-mb-16 border-t bg-band">
+        <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6">
           <div>
-            <h2 className="text-2xl font-extrabold">{t("about_contact_title")}</h2>
-            <p className="mt-1 text-white/85">{t("about_contact_body")}</p>
+            <h2 className="text-xl font-extrabold">{t("about_contact_title")}</h2>
+            <p className="text-sm text-muted-foreground">{t("about_contact_body")}</p>
           </div>
-          <Button asChild size="lg" variant="secondary" className="rounded-xl">
+          <Button asChild variant="outline" className="h-auto max-w-full whitespace-normal break-all rounded-xl py-2">
             <a href={`mailto:${CONTACT_EMAIL}`}>
               <Mail className="size-4" aria-hidden /> {CONTACT_EMAIL}
             </a>
           </Button>
         </div>
-      </Section>
+      </section>
     </>
-  );
-}
-
-async function Stats() {
-  const { platformStats: s } = await query(AboutStats);
-  return <StatsGrid values={[s.upcomingConferences, s.registeredAttendees, s.organizers, s.speakers]} />;
-}
-
-async function StatsGrid({ values }: { values: number[] | null }) {
-  const t = await getTranslations();
-  const locale = (await getLocale()) as Locale;
-  const items = [
-    { icon: CalendarDays, label: t("stat_upcoming") },
-    { icon: Users, label: t("stat_attendees") },
-    { icon: UserCog, label: t("stat_organizers") },
-    { icon: Mic, label: t("stat_speakers") },
-  ];
-  return (
-    <dl className="grid grid-cols-2 gap-4">
-      {items.map((item, i) => (
-        <div key={item.label} className="rounded-3xl border bg-card/80 p-5 shadow-sm backdrop-blur">
-          <item.icon className="size-6 text-primary" aria-hidden />
-          <dd className="mt-3 text-3xl font-extrabold tabular-nums">{values ? formatNumber(values[i], locale) : "–"}</dd>
-          <dt className="text-sm text-muted-foreground">{item.label}</dt>
-        </div>
-      ))}
-    </dl>
   );
 }
 

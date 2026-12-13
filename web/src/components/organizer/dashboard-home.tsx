@@ -59,10 +59,10 @@ export function DashboardHome() {
     { registered: 0, checkedIn: 0, waitlisted: 0 },
   );
   const stats = [
-    { label: t("stat_my_conferences"), value: all.length, icon: CalendarDays, tone: "from-sky-500 to-blue-600" },
-    { label: t("stat_registered"), value: totals.registered, icon: Users, tone: "from-emerald-500 to-teal-600" },
-    { label: t("stat_checked_in"), value: totals.checkedIn, icon: ScanLine, tone: "from-violet-500 to-fuchsia-600" },
-    { label: t("stat_waitlisted"), value: totals.waitlisted, icon: Hourglass, tone: "from-amber-500 to-orange-600" },
+    { label: t("stat_my_conferences"), value: all.length, icon: CalendarDays },
+    { label: t("stat_registered"), value: totals.registered, icon: Users },
+    { label: t("stat_checked_in"), value: totals.checkedIn, icon: ScanLine },
+    { label: t("stat_waitlisted"), value: totals.waitlisted, icon: Hourglass },
   ];
   const checklist = [
     { label: t("check_first_conf"), done: all.length > 0, href: "/dashboard/conferences/new" },
@@ -97,10 +97,10 @@ export function DashboardHome() {
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4" data-tour="dash-stats">
         {stats.map((s, i) => (
           <div key={s.label} className="flex animate-rise flex-col-reverse rounded-2xl border bg-card p-4 shadow-sm" style={{ animationDelay: `${i * 60}ms` }}>
-            <dt className="text-sm text-muted-foreground">{s.label}</dt>
+            <dt className="text-xs text-muted-foreground xl:text-sm">{s.label}</dt>
             <dd className="mt-2 flex items-center justify-between">
               <span className="text-3xl font-extrabold tabular-nums">{fetching && !data ? "–" : formatNumber(s.value, locale)}</span>
-              <span className={cn("inline-flex size-10 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow", s.tone)}>
+              <span className="inline-flex size-10 items-center justify-center rounded-xl bg-primary/12 text-primary">
                 <s.icon className="size-5" aria-hidden />
               </span>
             </dd>
@@ -114,10 +114,10 @@ export function DashboardHome() {
             {t("upcoming_conferences")}
           </h2>
           {next && (
-            <div className="mb-4 rounded-2xl bg-gradient-to-br from-brand to-brand-2 p-5 text-white shadow-lg">
-              <p className="text-xs font-semibold uppercase tracking-widest text-white/80">{t("next_event")}</p>
+            <div className="mb-4 rounded-2xl bg-primary p-5 text-primary-foreground">
+              <p className="text-xs font-semibold uppercase tracking-widest">{t("next_event")}</p>
               <p className="mt-1 text-xl font-bold">{localized(next.title, locale)}</p>
-              <p className="mt-1 flex items-center gap-1.5 text-sm text-white/85">
+              <p className="mt-1 flex items-center gap-1.5 text-sm">
                 <Clock className="size-4" aria-hidden />
                 {formatDate(next.startsAt, locale, "long", next.timezone)}, {formatTime(next.startsAt, locale, next.timezone)}
               </p>

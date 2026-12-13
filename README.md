@@ -50,7 +50,7 @@ notification works in English, Sinhala and Tamil.
   <img src="docs/screenshots/analytics.jpg" alt="Analytics: fill, turn-up, sign-ups by day and arrivals" width="49%">
   <img src="docs/screenshots/live-qa.jpg" alt="Live Q&A moderation with questions sorted by votes" width="49%">
   <img src="docs/screenshots/home-light.jpg" alt="Home page in the warm light theme" width="49%">
-  <img src="docs/screenshots/help.jpg" alt="Help and Support page with the Need help button" width="49%">
+  <img src="docs/screenshots/help.jpg" alt="Help and Support page" width="49%">
 </p>
 
 More screenshots: [docs/screenshots](docs/screenshots) (home in Sinhala, browse, ticket, organizer dashboard,

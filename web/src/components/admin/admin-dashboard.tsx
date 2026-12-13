@@ -6,7 +6,8 @@ import { useEffect } from "react";
 import { useQuery } from "urql";
 
 import { PageHeader } from "@/components/admin/admin-shell";
-import { AdminOverviewQuery, SystemStatusQuery } from "@/components/admin/admin-queries";
+import { AdminOverviewQuery, AdminUpcomingQuery, SystemStatusQuery } from "@/components/admin/admin-queries";
+import { ConferenceRow } from "@/components/conference/conference-card";
 import { NotificationsQuery } from "@/components/organizer/queries";
 import { NotificationRow } from "@/components/site/account-menu";
 import { Link } from "@/i18n/navigation";
@@ -28,9 +29,10 @@ export function AdminDashboard() {
   });
   const [{ data: notes }] = useQuery({
     query: NotificationsQuery,
-    variables: { first: 8 },
+    variables: { first: 6 },
     requestPolicy: "cache-and-network",
   });
+  const [{ data: soon }] = useQuery({ query: AdminUpcomingQuery });
   const o = data?.adminOverview.__typename === "AdminOverview" ? data.adminOverview : null;
   const items = notes?.notifications.__typename === "NotificationPage" ? notes.notifications.items : [];
   const n = (v: number | undefined) => (v === undefined ? "–" : formatNumber(v, locale));
@@ -41,7 +43,6 @@ export function AdminDashboard() {
       value: n(o?.organizersActive),
       sub: `${n(o?.organizersUnverified)} ${t("admin_stat_unverified").toLowerCase()}`,
       icon: Building2,
-      tone: "from-sky-500 to-blue-600",
       href: "/admin/organizers",
     },
     {
@@ -49,7 +50,6 @@ export function AdminDashboard() {
       value: n(o?.conferencesUpcoming),
       sub: `${n(o?.conferencesDrafts)} ${t("status_draft").toLowerCase()}`,
       icon: CalendarDays,
-      tone: "from-emerald-500 to-teal-600",
       href: "/admin/conferences",
     },
     {
@@ -57,7 +57,6 @@ export function AdminDashboard() {
       value: n(o?.registrationsActive),
       sub: `${n(o?.registrationsWeek)} · ${t("admin_stat_week").toLowerCase()}`,
       icon: Ticket,
-      tone: "from-violet-500 to-fuchsia-600",
       href: "/admin/conferences",
     },
     {
@@ -65,7 +64,6 @@ export function AdminDashboard() {
       value: n(o ? o.contactsOpen + o.feedbackOpen : undefined),
       sub: t("nav_inbox"),
       icon: Inbox,
-      tone: "from-amber-500 to-orange-600",
       href: "/admin/inbox",
     },
   ];
@@ -87,7 +85,7 @@ export function AdminDashboard() {
               </span>
               <span className="mb-2 flex items-center justify-between">
                 <span className="text-3xl font-extrabold tabular-nums">{tile.value}</span>
-                <span className={cn("inline-flex size-10 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow", tile.tone)}>
+                <span className="inline-flex size-10 items-center justify-center rounded-xl bg-primary/12 text-primary">
                   <tile.icon className="size-5" aria-hidden />
                 </span>
               </span>
@@ -125,6 +123,18 @@ export function AdminDashboard() {
           )}
         </section>
       </div>
+      {soon && soon.conferences.edges.length > 0 && (
+        <section aria-labelledby="admin-soon" data-tour="adm-soon">
+          <h2 id="admin-soon" className="mb-3 text-lg font-bold">
+            {t("stat_upcoming")}
+          </h2>
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[repeat(2,minmax(0,1fr))] 2xl:grid-cols-[repeat(4,minmax(0,1fr))]">
+            {soon.conferences.edges.map(({ node }) => (
+              <ConferenceRow key={node.id} conference={node} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

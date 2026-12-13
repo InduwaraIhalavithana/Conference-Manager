@@ -11,7 +11,6 @@ import { Providers } from "@/components/providers";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { ThemeScript } from "@/components/site/theme-script";
-import { HelpDock } from "@/components/tour/help-dock";
 import { clientMessages } from "@/i18n/client-messages";
 import { routing } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/site";
@@ -74,7 +73,6 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             <Footer />
             {/* Reads the current address, which some pages only know at request time. */}
             <Suspense fallback={null}>
-              <HelpDock />
             </Suspense>
           </Providers>
         </NextIntlClientProvider>

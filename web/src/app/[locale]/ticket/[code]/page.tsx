@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { Suspense } from "react";
 
+import { Cover } from "@/components/conference/cover-art";
 import { AddToCalendar } from "@/components/conference/client-widgets";
 import { PrintButton, TicketActions } from "@/components/conference/ticket-actions";
 import { TicketExtras } from "@/components/conference/ticket-extras";
@@ -12,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { graphql } from "@/graphql/generated";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { CATEGORIES } from "@/lib/categories";
 import { formatDate, formatRange, formatTime, joinPlace, localized } from "@/lib/format";
 import { query } from "@/lib/graphql/server";
 
@@ -111,11 +111,8 @@ async function TicketView({ params }: { params: PageProps<"/[locale]/ticket/[cod
     <>
     <article className="overflow-hidden rounded-3xl border bg-card shadow-2xl shadow-primary/10 print:shadow-none">
       <header className="relative">
-        <div className={`absolute inset-0 bg-gradient-to-br ${CATEGORIES[c.category].cover}`} aria-hidden>
-          {c.coverUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api${c.coverUrl}`} alt="" className="size-full object-cover" />
-          )}
+        <div className="absolute inset-0" aria-hidden>
+          <Cover conference={c} />
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/20" aria-hidden />
         <div className="relative px-6 pb-7 pt-20 text-white sm:px-8">

@@ -15,8 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("support_title"), description: t("support_lead"), alternates: alternates(locale, "/help") };
 }
 
-const CARD =
-  "group flex gap-4 rounded-3xl border bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg";
+const CHIP = "inline-flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-semibold transition hover:border-primary/50 hover:shadow";
 
 export default async function SupportPage() {
   const t = await getTranslations();
@@ -36,44 +35,24 @@ export default async function SupportPage() {
   return (
     <>
       <section className="border-b bg-hero">
-        <div className="mx-auto max-w-page animate-lift px-4 py-14 sm:px-6">
-          <p className="text-sm font-bold uppercase tracking-widest text-primary">{t("nav_help")}</p>
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">{t("support_heading")}</h1>
+        <div className="mx-auto max-w-page animate-lift px-4 py-10 sm:px-6">
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{t("support_heading")}</h1>
           <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{t("support_lead")}</p>
         </div>
       </section>
       <div className="mx-auto max-w-page space-y-10 px-4 py-12 sm:px-6">
-        {/* Tamil words are long: four cards in a row only fit them on very wide screens. */}
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4 xl:max-2xl:[&:lang(ta)]:grid-cols-2">
-          {cards.map((c, i) => (
-            <a key={c.href} href={c.href} className={`${CARD} animate-rise`} style={{ animationDelay: `${i * 60}ms` }}>
-              <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/12 text-primary transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
-                <c.icon className="size-6" aria-hidden />
-              </span>
-              <span>
-                <span className="block font-bold">{c.title}</span>
-                <span className="mt-0.5 block text-sm text-muted-foreground">{c.body}</span>
-              </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {cards.map((c) => (
+            <a key={c.href} href={c.href} className={CHIP}>
+              <c.icon className="size-4 text-primary" aria-hidden /> {c.title}
             </a>
           ))}
-          <div className={`${CARD} animate-rise`} style={{ animationDelay: "120ms" }}>
-            <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/12 text-primary transition-transform duration-300 group-hover:rotate-45">
-              <Compass className="size-6" aria-hidden />
-            </span>
-            <span>
-              <span className="block font-bold">{t("support_guides")}</span>
-              <span className="mt-0.5 block text-sm text-muted-foreground">{t("support_guides_body")}</span>
-            </span>
-          </div>
-          <Link href="/contact" className={`${CARD} animate-rise`} style={{ animationDelay: "180ms" }}>
-            <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/12 text-primary transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
-              <Mail className="size-6" aria-hidden />
-            </span>
-            <span>
-              <span className="block font-bold">{t("support_contact")}</span>
-              <span className="mt-0.5 block text-sm text-muted-foreground">{t("support_contact_body")}</span>
-            </span>
+          <Link href="/contact" className={CHIP}>
+            <Mail className="size-4 text-primary" aria-hidden /> {t("support_contact")}
           </Link>
+          <p className="flex items-center gap-2 text-sm text-muted-foreground sm:ml-2">
+            <Compass className="size-4 shrink-0 text-primary" aria-hidden /> {t("support_guides_body")}
+          </p>
         </div>
 
         <SupportAnswers

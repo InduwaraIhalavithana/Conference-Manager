@@ -161,7 +161,7 @@ test.describe("fixes", () => {
 
   // A heading can sit inside the screen and still be cut: its box is narrow enough, the long word in it is not.
   test("no Tamil heading or card label spills out of its box", async ({ page }) => {
-    for (const [width, path] of [[390, "/ta/about"], [390, "/ta/contact"], [768, "/ta"], [768, "/ta/about"], [1024, "/ta"], [1280, "/ta/help"]] as const) {
+    for (const [width, path] of [[390, "/ta/about"], [390, "/ta/contact"], [768, "/ta"], [768, "/ta/about"], [1024, "/ta/about"], [1280, "/ta/about"], [1024, "/ta"], [1280, "/ta/help"]] as const) {
       await page.setViewportSize({ width, height: 860 });
       await page.goto(path);
       await expect(page.locator("main h1")).toBeVisible();

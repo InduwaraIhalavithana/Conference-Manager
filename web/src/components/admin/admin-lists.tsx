@@ -148,7 +148,7 @@ function OrganizerRow({ item, onChanged }: { item: OrgItem; onChanged: () => voi
   return (
     <li className="flex flex-wrap items-center gap-3 px-4 py-3">
       <Avatar name={name} url={o.avatarUrl} className="size-10 text-sm" />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-[1_1_13rem]">
         <p className="flex flex-wrap items-center gap-2 font-semibold">
           {name}
           {item.suspended && <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">{t("status_suspended")}</span>}
@@ -257,7 +257,7 @@ export function AdminConferences() {
           <ul className="divide-y">
             {page.items.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-[1_1_13rem]">
                   <p className="flex flex-wrap items-center gap-2 font-semibold">
                     {c.status === "draft" ? (
                       c.title

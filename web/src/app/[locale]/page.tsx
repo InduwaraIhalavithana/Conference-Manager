@@ -1,26 +1,13 @@
-import {
-  ArrowRight,
-  BarChart3,
-  CalendarPlus,
-  CalendarRange,
-  Languages,
-  ListChecks,
-  MapPin,
-  Mic,
-  QrCode,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import { ArrowRight, CalendarPlus, CalendarRange, MapPin, Search } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense, cache } from "react";
 
-import { ConferenceCard, ConferenceCardSkeleton } from "@/components/conference/conference-card";
+import { ConferenceCard, ConferenceRow } from "@/components/conference/conference-card";
 import { Countdown } from "@/components/conference/countdown";
+import { Cover } from "@/components/conference/cover-art";
 import { CountUp } from "@/components/site/count-up";
-import { Section, SectionHeading } from "@/components/site/section";
+import { Section } from "@/components/site/section";
 import { Button } from "@/components/ui/button";
 import { graphql } from "@/graphql/generated";
 import { Link } from "@/i18n/navigation";
@@ -39,7 +26,6 @@ const HomeData = graphql(`
       checkedIn
       speakers
       organizers
-      registrationsThisWeek
     }
     upcomingCategories { category count }
     upcomingCities(first: 10) { city count }
@@ -61,7 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
   return {
     // The tab reads like the headline, after the site name.
-    title: { absolute: `ConferenceHub · ${t("home_title_1")} ${t("home_title_2")}` },
+    title: { absolute: `ConferenceHub · ${t("home_title")}` },
     alternates: alternates(locale, "/"),
   };
 }
@@ -71,23 +57,17 @@ export default async function HomePage() {
   const locale = await getLocale();
   return (
     <>
-      <section className="relative overflow-hidden border-b bg-hero">
-        <div className="mx-auto grid max-w-page items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:py-20">
-          <div className="animate-lift space-y-6">
-            <Suspense fallback={<span className="inline-block h-7 w-56 animate-pulse rounded-full bg-muted" />}>
-              <LiveBadge />
-            </Suspense>
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-              {t("home_title_1")}{" "}
-              <span className="text-shine">{t("home_title_2")}</span>
-            </h1>
-            <p className="max-w-xl text-lg text-muted-foreground">{t("home_subtitle")}</p>
-            <form action={`/${locale}/conferences`} method="get" role="search" data-tour="hm-search" className="flex max-w-xl gap-2 rounded-2xl border bg-card p-2 shadow-lg focus-within:ring-4 focus-within:ring-ring/50">
+      <section className="border-b bg-hero">
+        <div className="mx-auto grid max-w-page grid-cols-[minmax(0,1fr)] items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.2fr_1fr]">
+          <div className="animate-lift space-y-5">
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">{t("home_title")}</h1>
+            <p className="max-w-xl text-muted-foreground">{t("home_subtitle")}</p>
+            <form action={`/${locale}/conferences`} method="get" role="search" data-tour="hm-search" className="flex max-w-xl gap-2 rounded-2xl border bg-card p-2 shadow-sm focus-within:ring-4 focus-within:ring-ring/50">
               <label htmlFor="home-search" className="sr-only">
                 {t("search")}
               </label>
-              <div className="flex flex-1 items-center gap-2 px-2">
-                <Search className="size-5 text-muted-foreground" aria-hidden />
+              <div className="flex min-w-0 flex-1 items-center gap-2 px-2">
+                <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                 <input
                   id="home-search"
                   name="q"
@@ -100,114 +80,49 @@ export default async function HomePage() {
                 {t("search")}
               </Button>
             </form>
-            <div className="flex flex-wrap gap-3">
-              <Button asChild size="lg" className="rounded-xl">
-                <Link href="/conferences">
-                  {t("browse_conferences")} <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="rounded-xl">
-                <Link href="/about">{t("start_organizing")}</Link>
-              </Button>
-            </div>
+            <Suspense fallback={<div className="h-20 animate-pulse rounded-2xl bg-muted" />}>
+              <Topics />
+            </Suspense>
           </div>
           <Suspense fallback={<div className="h-80 animate-pulse rounded-3xl border bg-card" />}>
             <NextUp />
           </Suspense>
         </div>
+        <Suspense fallback={<div className="h-20 border-t" />}>
+          <Stats />
+        </Suspense>
       </section>
-
-      <Suspense fallback={null}>
-        <CityRibbon />
-      </Suspense>
 
       <Suspense fallback={null}>
         <HappeningNow />
       </Suspense>
 
       <Section className="py-10">
-        <Suspense fallback={<StatsSkeleton />}>
-          <Stats />
-        </Suspense>
-      </Section>
-
-      <Section>
-        <SectionHeading
-          eyebrow={t("home_upcoming_eyebrow")}
-          title={t("home_upcoming_title")}
-          action={
-            <Button asChild variant="ghost">
-              <Link href="/conferences">
-                {t("browse_conferences")} <ArrowRight className="size-4" aria-hidden />
-              </Link>
-            </Button>
-          }
-        />
-        <Suspense
-          fallback={
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-              {Array.from({ length: 3 }, (_, i) => (
-                <ConferenceCardSkeleton key={i} />
-              ))}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-2xl font-extrabold tracking-tight">{t("home_upcoming_title")}</h2>
+              <Button asChild variant="ghost">
+                <Link href="/conferences">
+                  {t("browse_conferences")} <ArrowRight className="size-4" aria-hidden />
+                </Link>
+              </Button>
             </div>
-          }
-        >
-          <Upcoming />
-        </Suspense>
-      </Section>
-
-      <Section band>
-        <div className="grid gap-12 lg:grid-cols-2">
-          <div data-tour="hm-topics">
-            <SectionHeading eyebrow={t("home_topics_eyebrow")} title={t("home_topics_title")} />
-            <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-muted" />}>
-              <Topics />
+            <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-muted" />}>
+              <Upcoming />
             </Suspense>
           </div>
           <div data-tour="hm-cities">
-            <SectionHeading eyebrow={t("home_cities_eyebrow")} title={t("home_cities_title")} />
-            <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-muted" />}>
+            <h2 className="mb-4 flex min-h-9 items-center text-2xl font-extrabold tracking-tight">{t("home_cities_title")}</h2>
+            <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-muted" />}>
               <Cities />
             </Suspense>
           </div>
         </div>
       </Section>
 
-      <Features />
-      <Steps />
+      <OrganizerBand />
     </>
-  );
-}
-
-async function LiveBadge() {
-  const t = await getTranslations();
-  const locale = (await getLocale()) as Locale;
-  const { platformStats } = await homeData();
-  if (platformStats.registrationsThisWeek === 0) return null;
-  return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-success/40 bg-success/10 px-3 py-1 text-sm font-semibold text-success">
-      <span className="size-2 animate-pulse-dot rounded-full bg-success" aria-hidden />
-      {t("home_live_week", { count: formatNumber(platformStats.registrationsThisWeek, locale) })}
-    </span>
-  );
-}
-
-/** A slow ribbon of the cities with events coming up: decoration, the same list is under "Where events happen". */
-async function CityRibbon() {
-  const { upcomingCities } = await homeData();
-  if (upcomingCities.length < 3) return null;
-  const cities = [...upcomingCities, ...upcomingCities];
-  return (
-    <div aria-hidden className="overflow-hidden border-b bg-band py-3 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
-      <div className="flex w-max animate-marquee gap-10">
-        {[...cities, ...cities].map((c, i) => (
-          <span key={`${c.city}-${i}`} className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-            <MapPin className="size-3.5 text-primary" />
-            {c.city}
-          </span>
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -251,22 +166,18 @@ async function NextUp() {
       </div>
     );
   }
-  const style = CATEGORIES[next.category];
   return (
     <Link
       href={`/c/${next.slug}`}
-      className="group block animate-lift overflow-hidden rounded-3xl border bg-card shadow-2xl shadow-primary/10 transition hover:border-primary/50"
+      className="group block animate-lift overflow-hidden rounded-3xl border bg-card shadow-lg transition hover:border-primary/50"
     >
-      <div className={`relative h-36 bg-gradient-to-br ${style.cover}`}>
-        {next.coverUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/api${next.coverUrl}`} alt="" className="size-full object-cover" />
-        )}
+      <div className="relative h-40 overflow-hidden sm:h-48">
+        <Cover conference={next} />
         <span className="absolute left-4 top-4 rounded-full bg-background/90 px-3 py-1 text-xs font-bold uppercase tracking-wide text-primary">
           {t("home_next_up")}
         </span>
       </div>
-      <div className="space-y-4 p-6">
+      <div className="space-y-3 p-5">
         <div>
           <h2 className="text-2xl font-extrabold leading-tight group-hover:text-primary">{localized(next.title, locale)}</h2>
           <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
@@ -285,65 +196,46 @@ async function NextUp() {
   );
 }
 
-const STAT_TILES = [
-  { key: "upcomingConferences", label: "stat_upcoming", icon: CalendarRange, tone: "text-sky-500" },
-  { key: "heldConferences", label: "stat_held", icon: CalendarPlus, tone: "text-indigo-500" },
-  { key: "registeredAttendees", label: "stat_attendees", icon: Users, tone: "text-emerald-500" },
-  { key: "checkedIn", label: "stat_checked_in", icon: QrCode, tone: "text-teal-500" },
-  { key: "speakers", label: "stat_speakers", icon: Mic, tone: "text-pink-500" },
-  { key: "organizers", label: "stat_organizers", icon: Sparkles, tone: "text-amber-500" },
+const STATS = [
+  { key: "upcomingConferences", label: "stat_upcoming" },
+  { key: "heldConferences", label: "stat_held" },
+  { key: "registeredAttendees", label: "stat_attendees" },
+  { key: "checkedIn", label: "stat_checked_in" },
+  { key: "speakers", label: "stat_speakers" },
+  { key: "organizers", label: "stat_organizers" },
 ] as const;
 
+/** One thin line of real figures under the search, instead of a row of boxes. */
 async function Stats() {
   const t = await getTranslations();
   const { platformStats } = await homeData();
   return (
-    <dl className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6" data-tour="hm-stats">
-      {STAT_TILES.map(({ key, label, icon: Icon, tone }, i) => (
-        <div
-          key={key}
-          className="group flex animate-rise flex-col rounded-2xl border bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
-          style={{ animationDelay: `${i * 60}ms` }}
-        >
-          <Icon className={`size-6 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 ${tone}`} aria-hidden />
-          <dt className="order-last text-sm text-muted-foreground">{t(label)}</dt>
-          <dd className="mt-3 text-3xl font-extrabold tabular-nums">
-            <CountUp value={platformStats[key]} />
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function StatsSkeleton() {
-  return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-      {STAT_TILES.map((s) => (
-        <div key={s.key} className="h-32 animate-pulse rounded-2xl border bg-card" />
-      ))}
+    <div className="border-t">
+      <dl className="mx-auto grid max-w-page grid-cols-3 gap-x-4 gap-y-3 px-4 py-4 sm:px-6 xl:flex xl:justify-between" data-tour="hm-stats">
+        {STATS.map(({ key, label }) => (
+          <div key={key} className="flex min-w-0 flex-col-reverse justify-end xl:flex-row-reverse xl:items-baseline xl:gap-2">
+            <dt className="text-xs text-muted-foreground sm:text-sm">{t(label)}</dt>
+            <dd className="text-2xl font-extrabold tabular-nums text-primary">
+              <CountUp value={platformStats[key]} />
+            </dd>
+          </div>
+        ))}
+      </dl>
     </div>
   );
 }
 
 async function Upcoming() {
   const t = await getTranslations();
-  const list = (await notStarted()).slice(1, 9);
+  const list = (await notStarted()).slice(1, 11);
   if (list.length === 0) {
     return <p className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">{t("home_no_upcoming")}</p>;
   }
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-      {/* Six cards in three columns; the seventh and eighth only fill the fourth column on wide screens. */}
-      {list.map((c, i) =>
-        i < 6 ? (
-          <ConferenceCard key={c.id} conference={c} index={i} />
-        ) : (
-          <div key={c.id} className="hidden 2xl:block">
-            <ConferenceCard conference={c} index={i} />
-          </div>
-        ),
-      )}
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 xl:grid-cols-[repeat(2,minmax(0,1fr))]">
+      {list.map((c) => (
+        <ConferenceRow key={c.id} conference={c} />
+      ))}
     </div>
   );
 }
@@ -354,23 +246,24 @@ async function Topics() {
   const { upcomingCategories } = await homeData();
   const counts = new Map(upcomingCategories.map((c) => [c.category, c.count]));
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4">
+    <ul className="flex max-w-2xl flex-wrap gap-2" data-tour="hm-topics">
       {CATEGORY_ORDER.map((category) => {
         const style = CATEGORIES[category];
         const Icon = style.icon;
         return (
-          <Link
-            key={category}
-            href={{ pathname: "/conferences", query: { category: style.slug } }}
-            className={`group flex flex-col gap-2 rounded-2xl border p-4 lg:max-xl:p-3 transition hover:-translate-y-0.5 hover:shadow-lg ${style.chip}`}
-          >
-            <Icon className="size-6" aria-hidden />
-            <span className="font-semibold text-foreground">{t(style.label)}</span>
-            <span className="text-sm text-muted-foreground">{formatNumber(counts.get(category) ?? 0, locale)}</span>
-          </Link>
+          <li key={category}>
+            <Link
+              href={{ pathname: "/conferences", query: { category: style.slug } }}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition hover:-translate-y-0.5 hover:shadow ${style.chip}`}
+            >
+              <Icon className="size-4" aria-hidden />
+              <span className="font-semibold text-foreground">{t(style.label)}</span>
+              <span className="tabular-nums">{formatNumber(counts.get(category) ?? 0, locale)}</span>
+            </Link>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }
 
@@ -383,22 +276,16 @@ async function Cities() {
   }
   const max = Math.max(...upcomingCities.map((c) => c.count));
   return (
-    <ul className="space-y-2.5">
+    <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
       {upcomingCities.map((c) => (
         <li key={c.city}>
-          <Link
-            href={{ pathname: "/conferences", query: { city: c.city } }}
-            className="group flex items-center gap-3 rounded-xl border bg-card px-4 py-3 transition hover:border-primary/50"
-          >
-            <MapPin className="size-4 text-primary" aria-hidden />
-            <span className="w-32 font-semibold group-hover:text-primary">{c.city}</span>
-            <span className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
-              <span
-                className="block h-full rounded-full bg-gradient-to-r from-brand to-brand-2"
-                style={{ width: `${Math.max(8, (c.count / max) * 100)}%` }}
-              />
+          <Link href={{ pathname: "/conferences", query: { city: c.city } }} className="group flex items-center gap-3 px-4 py-2.5 transition hover:bg-accent">
+            <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
+            <span className="w-28 truncate font-semibold group-hover:text-primary">{c.city}</span>
+            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+              <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(8, (c.count / max) * 100)}%` }} />
             </span>
-            <span className="w-8 text-right text-sm tabular-nums text-muted-foreground">{formatNumber(c.count, locale)}</span>
+            <span className="w-6 text-right text-sm tabular-nums text-muted-foreground">{formatNumber(c.count, locale)}</span>
           </Link>
         </li>
       ))}
@@ -406,53 +293,26 @@ async function Cities() {
   );
 }
 
-const FEATURES = [
-  { title: "feat_tickets", body: "feat_tickets_body", icon: QrCode, tone: "bg-sky-500/15 text-sky-500" },
-  { title: "feat_waitlist", body: "feat_waitlist_body", icon: ListChecks, tone: "bg-amber-500/15 text-amber-500" },
-  { title: "feat_agenda", body: "feat_agenda_body", icon: Mic, tone: "bg-pink-500/15 text-pink-500" },
-  { title: "feat_reminders", body: "feat_reminders_body", icon: CalendarPlus, tone: "bg-indigo-500/15 text-indigo-500" },
-  { title: "feat_maps", body: "feat_maps_body", icon: MapPin, tone: "bg-emerald-500/15 text-emerald-500" },
-  { title: "feat_analytics", body: "feat_analytics_body", icon: BarChart3, tone: "bg-violet-500/15 text-violet-500" },
-  { title: "feat_languages", body: "feat_languages_body", icon: Languages, tone: "bg-teal-500/15 text-teal-500" },
-  { title: "feat_secure", body: "feat_secure_body", icon: ShieldCheck, tone: "bg-rose-500/15 text-rose-500" },
-] as const;
-
-async function Features() {
+async function OrganizerBand() {
   const t = await getTranslations();
   return (
-    <Section>
-      <SectionHeading eyebrow={t("home_features_eyebrow")} title={t("home_features_title")} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {FEATURES.map(({ title, body, icon: Icon, tone }) => (
-          <div key={title} className="rounded-2xl border bg-card p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
-            <span className={`inline-flex size-11 items-center justify-center rounded-xl ${tone}`}>
-              <Icon className="size-5" aria-hidden />
-            </span>
-            <h3 className="mt-4 font-bold">{t(title)}</h3>
-            <p className="mt-1.5 text-sm text-muted-foreground">{t(body)}</p>
-          </div>
-        ))}
+    <section className="-mb-16 border-t bg-band">
+      <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-4 px-4 py-6 sm:px-6">
+        <h2 className="text-xl font-extrabold">{t("home_org_title")}</h2>
+        <ol className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
+          {([1, 2, 3, 4] as const).map((n) => (
+            <li key={n} className="flex items-center gap-2">
+              <span className="inline-flex size-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{n}</span>
+              {t(`step_${n}_title`)}
+            </li>
+          ))}
+        </ol>
+        <Button asChild variant="outline" className="rounded-xl">
+          <Link href="/about">
+            {t("start_organizing")} <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </Button>
       </div>
-    </Section>
-  );
-}
-
-async function Steps() {
-  const t = await getTranslations();
-  return (
-    <Section band>
-      <SectionHeading eyebrow={t("home_steps_eyebrow")} title={t("home_steps_title")} />
-      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {([1, 2, 3, 4] as const).map((n) => (
-          <li key={n} className="relative rounded-2xl border bg-card p-5">
-            <span className="inline-flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-lg font-extrabold text-white">
-              {n}
-            </span>
-            <h3 className="mt-4 font-bold">{t(`step_${n}_title`)}</h3>
-            <p className="mt-1.5 text-sm text-muted-foreground">{t(`step_${n}_body`)}</p>
-          </li>
-        ))}
-      </ol>
-    </Section>
+    </section>
   );
 }

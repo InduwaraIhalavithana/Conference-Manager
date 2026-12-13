@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /**
- * Guided help, ported from v2. It never starts by itself: it runs from the Help menu in the corner of every
+ * Guided help, ported from v2. It never starts by itself: it runs from the Help menu in the top bar of every
  * page (help-dock.tsx) or the one-time invitation on the dashboard. `page-tours.ts` says which page has which guide. Each step points at an element with `data-tour="..."`;
  * steps whose element is not on screen right now (an empty list, another tab) are skipped.
  *
@@ -23,7 +23,7 @@ export const TOURS = {
   checkIn: ["ci-pick", "ci-scan", "ci-typed", "ci-progress", "ci-recent"],
   analytics: ["an-pick", "an-chart", "an-table", "an-feedback"],
   settings: ["set-photo", "set-profile", "set-security"],
-  admin: ["adm-stats", "adm-system", "adm-notes", "adm-nav"],
+  admin: ["adm-stats", "adm-system", "adm-notes", "adm-soon", "adm-nav"],
   adminOrganizers: ["ao-filters", "ao-actions"],
   adminConferences: ["ac-filters", "ac-hide"],
   adminInbox: ["ai-tabs", "ai-status", "ai-reply"],

@@ -54,6 +54,7 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
   poweredByHeader: false,
+  devIndicators: false,
 };
 
 export default createNextIntlPlugin()(nextConfig);

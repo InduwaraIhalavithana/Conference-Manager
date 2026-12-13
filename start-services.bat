@@ -74,7 +74,15 @@ echo  [3/4] Starting worker         ^| emails + timed jobs
 start "ConferenceHub | Worker" cmd /c ""%ROOT%scripts\_run_worker.bat""
 echo        Worker window opened.
 
-echo  [4/4] Starting website        ^| port 8101
+echo  [4/4] Building and starting the website ^| port 8101 ^(the build takes a minute or two^)
+pushd "%ROOT%web"
+call npm run build
+if errorlevel 1 (
+    popd
+    echo        [!] The website did not build. See the messages above, then run stop-services.bat.
+    goto :fail
+)
+popd
 start "ConferenceHub | Web :8101" cmd /c ""%ROOT%scripts\_run_web.bat""
 call :wait_for http://127.0.0.1:8101/en "Website"
 

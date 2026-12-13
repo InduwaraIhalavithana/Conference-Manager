@@ -4,10 +4,14 @@ import asyncio
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+import pytest
 from beanie import PydanticObjectId
+from redis.asyncio.client import PubSub
 
+from app.db import redis
 from app.models import CheckInEvent
-from app.services import live
+from app.repositories import live as repo_live
+from app.services import health, live, questions
 from tests.conftest import Api, sign_in_organizer
 from tests.test_registrations import CHECK_IN, conference, confirmed, register
 
@@ -91,3 +95,55 @@ async def test_conference_analytics(api: Api, other_api: Api) -> None:
     overview = (await api.gql(OVERVIEW))["data"]["analyticsOverview"]
     assert [c["id"] for c in overview["conferences"]] == [conf["id"]]
     assert overview["conferences"][0]["registered"] == 2 and sum(d["registered"] for d in overview["byDay"]) == 3
+
+
+async def test_open_live_pages_do_not_use_up_redis(api: Api) -> None:
+    """Each open live page used to hold a Redis connection of its own: past the pool's size, sign-in stopped."""
+    await sign_in_organizer(api)
+    conf = await conference(api, capacity=5)
+    pages = [
+        questions.signals(conf["id"], heartbeat=30) for _ in range(redis.client().connection_pool.max_connections + 10)
+    ]
+    waiting = [asyncio.ensure_future(anext(page)) for page in pages]
+    try:
+        await asyncio.sleep(0.5)  # every page is listening
+        status = await asyncio.wait_for(health.status(), timeout=2)
+        assert status["redis"] == "ok"
+        await repo_live.publish(conf["id"], {"type": "questions", "sessionId": "s1"}, topic="qa")
+        received = await asyncio.wait_for(asyncio.gather(*waiting), timeout=5)
+        assert received == [{"type": "questions", "sessionId": "s1"}] * len(pages)
+    finally:
+        for task in waiting:
+            task.cancel()
+        await asyncio.gather(*waiting, return_exceptions=True)
+        for page in pages:
+            await page.aclose()
+    assert repo_live._listeners == {}  # a closed page leaves nothing behind
+
+
+async def test_live_pages_reconnect_after_redis_drops(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Events may be lost while Redis is away, so open streams end (the browser reconnects) and new ones work."""
+    monkeypatch.setattr(repo_live, "_RETRY_SECONDS", 0.1)
+    await sign_in_organizer(api)
+    conf = await conference(api, capacity=5)
+    page = questions.signals(conf["id"], heartbeat=30)
+    waiting = asyncio.ensure_future(anext(page, "ended"))
+    await asyncio.sleep(0.1)
+    read = PubSub.get_message
+    failures = [ConnectionError("Redis went away")]
+
+    async def get_message(self: PubSub, *args: Any, **kwargs: Any) -> Any:
+        if failures:
+            raise failures.pop()
+        return await read(self, *args, **kwargs)
+
+    monkeypatch.setattr(PubSub, "get_message", get_message)
+    assert await asyncio.wait_for(waiting, timeout=5) == "ended"
+
+    await asyncio.sleep(0.5)
+    again = questions.signals(conf["id"], heartbeat=30)
+    answer = asyncio.ensure_future(anext(again))
+    await asyncio.sleep(0.1)
+    await repo_live.publish(conf["id"], {"type": "questions", "sessionId": "s2"}, topic="qa")
+    assert (await asyncio.wait_for(answer, timeout=5))["sessionId"] == "s2"
+    await again.aclose()

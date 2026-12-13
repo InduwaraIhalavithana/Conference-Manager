@@ -5,6 +5,9 @@ reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 
 ## v3 (in progress)
 
+### Live pages and sign-in limits (2026-12-13)
+- Many open live pages no longer stop sign-in: each API process now listens to Redis once for all of them.
+
 ### Larger top bar (2026-12-13)
 - The top bar is taller, with a larger logo, name and links, in line with the other projects.
 

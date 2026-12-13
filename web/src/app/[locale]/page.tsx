@@ -82,7 +82,7 @@ export default async function HomePage() {
               <span className="text-shine">{t("home_title_2")}</span>
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground">{t("home_subtitle")}</p>
-            <form action={`/${locale}/conferences`} method="get" role="search" data-tour="hm-search" className="flex max-w-xl gap-2 rounded-2xl border bg-card p-2 shadow-lg">
+            <form action={`/${locale}/conferences`} method="get" role="search" data-tour="hm-search" className="flex max-w-xl gap-2 rounded-2xl border bg-card p-2 shadow-lg focus-within:ring-4 focus-within:ring-ring/50">
               <label htmlFor="home-search" className="sr-only">
                 {t("search")}
               </label>
@@ -362,7 +362,7 @@ async function Topics() {
           <Link
             key={category}
             href={{ pathname: "/conferences", query: { category: style.slug } }}
-            className={`group flex flex-col gap-2 rounded-2xl border p-4 transition hover:-translate-y-0.5 hover:shadow-lg ${style.chip}`}
+            className={`group flex flex-col gap-2 rounded-2xl border p-4 lg:max-xl:p-3 transition hover:-translate-y-0.5 hover:shadow-lg ${style.chip}`}
           >
             <Icon className="size-6" aria-hidden />
             <span className="font-semibold text-foreground">{t(style.label)}</span>
@@ -442,7 +442,7 @@ async function Steps() {
   return (
     <Section band>
       <SectionHeading eyebrow={t("home_steps_eyebrow")} title={t("home_steps_title")} />
-      <ol className="grid gap-4 md:grid-cols-4">
+      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {([1, 2, 3, 4] as const).map((n) => (
           <li key={n} className="relative rounded-2xl border bg-card p-5">
             <span className="inline-flex size-10 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-lg font-extrabold text-white">

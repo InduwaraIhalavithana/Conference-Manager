@@ -103,7 +103,7 @@ export function ContactForm() {
           {TOPICS.map((o) => (
             <label
               key={o.value}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring hover:bg-muted"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background hover:bg-muted"
             >
               <input type="radio" name="topic" value={o.value} checked={topic === o.value} onChange={() => setTopic(o.value)} className="sr-only" />
               <o.icon className="size-4" aria-hidden /> {t(o.key)}

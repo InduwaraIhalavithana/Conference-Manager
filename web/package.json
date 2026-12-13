@@ -3,9 +3,9 @@
   "version": "3.0.0-alpha.0",
   "private": true,
   "scripts": {
-    "dev": "node --require ./client-address.cjs node_modules/next/dist/bin/next dev --port 8100",
+    "dev": "node --require ./client-address.cjs node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 8100",
     "build": "next build",
-    "start": "node --require ./client-address.cjs node_modules/next/dist/bin/next start --port 8100",
+    "start": "node --require ./client-address.cjs node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 8100",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "codegen": "graphql-codegen",
@@ -55,10 +55,10 @@
   },
   "overrides": {
     "@ts-morph/common": {
-      "minimatch": "11.0.9"
+      "minimatch": "11.0.10"
     },
     "graphql-config": {
-      "minimatch": "11.0.9"
+      "minimatch": "11.0.10"
     }
   }
 }

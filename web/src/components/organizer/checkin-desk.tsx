@@ -136,6 +136,8 @@ export function CheckinDesk({ id }: { id: string }) {
     await refreshQueue();
   }
 
+  const signedOut = sessionEnded || (data?.myConference.__typename === "UserError" && data.myConference.code === "NOT_AUTHENTICATED");
+
   // The desk can be reopened offline (public/sw.js keeps this page and its files). Production only: in
   // development the built files keep the same names between edits, so a cached copy would hide new code.
   useEffect(() => {
@@ -181,6 +183,7 @@ export function CheckinDesk({ id }: { id: string }) {
   // Live numbers and arrivals from every desk (server-sent events). The browser reconnects a dropped stream by
   // itself, but gives up on an error answer such as an expired sign-in: then ask again and open a new one.
   useEffect(() => {
+    if (signedOut) return;
     let source: EventSource;
     let timer = 0;
     let attempt = 0;
@@ -215,7 +218,19 @@ export function CheckinDesk({ id }: { id: string }) {
       window.clearTimeout(timer);
       source.close();
     };
-  }, [askConference, id]);
+  }, [askConference, id, signedOut]);
+
+  // While signed out, look again when this tab is used and every half minute: signing in may happen in another tab.
+  useEffect(() => {
+    if (!signedOut) return;
+    const look = () => navigator.onLine && void askConference().then((mine) => mine?.__typename === "Conference" && void flush());
+    window.addEventListener("focus", look);
+    const timer = window.setInterval(look, 30_000);
+    return () => {
+      window.removeEventListener("focus", look);
+      window.clearInterval(timer);
+    };
+  }, [askConference, flush, signedOut]);
 
   /** Handles one scanned or typed code; false when it was ignored (a check still running, or the same QR again). */
   const onCode = useCallback(
@@ -243,8 +258,6 @@ export function CheckinDesk({ id }: { id: string }) {
     // Keep what was typed if it could not be sent yet, so a code typed during another check is never lost.
     if (await onCode(code)) setCode("");
   }
-
-  const signedOut = sessionEnded || (data?.myConference.__typename === "UserError" && data.myConference.code === "NOT_AUTHENTICATED");
 
   // A desk whose sign-in ended stays on screen: it still takes scans, and shows the ones waiting.
   if (data?.myConference.__typename === "UserError" && data.myConference.code !== "NOT_AUTHENTICATED") {

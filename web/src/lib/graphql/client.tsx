@@ -33,7 +33,7 @@ const REFRESH = JSON.stringify({ query: "mutation { refresh { __typename } }" })
 let refreshing: Promise<boolean> | null = null;
 
 /** Swap the refresh cookie for new tokens once, however many requests noticed the expired access token. */
-function refreshSession(): Promise<boolean> {
+export function refreshSession(): Promise<boolean> {
   refreshing ??= csrfToken()
     .then((token) =>
       fetch("/api/graphql", {
@@ -50,6 +50,15 @@ function refreshSession(): Promise<boolean> {
       refreshing = null;
     });
   return refreshing;
+}
+
+/** A request to the API outside GraphQL (uploads, downloads): after an expired access token it renews the sign-in
+ *  and tries once more, as GraphQL requests do. */
+export async function fetchSignedIn(url: string, init: RequestInit = {}): Promise<Response> {
+  const send = () => fetch(url, { ...init, credentials: "same-origin" });
+  const res = await send();
+  if (res.status === 401 && (await refreshSession())) return send();
+  return res;
 }
 
 /** Whether the person thinks they are signed in (the API's readable cm_who cookie). */

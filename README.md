@@ -114,13 +114,16 @@ cd api
 cp .env.example .env                                     # set SECRET_KEY and ADMIN_INITIAL_PASSWORD
 uv sync
 uv run python -m scripts.seed_demo --yes --password "<choose one>"   # optional: realistic demo data
-uv run uvicorn app.main:app --port 8101                  # API (GraphiQL at /graphql)
+uv run uvicorn app.main:app --port 8101 --timeout-keep-alive 65                  # API (GraphiQL at /graphql)
 uv run arq app.worker.WorkerSettings                     # worker, in a second terminal
 
 cd ../web
 npm install
 npm run dev                                              # http://localhost:8100, with live reload
 ```
+
+The website listens on this computer only. To try it on an Android phone, connect it by USB and forward port 8100
+in Chrome (`chrome://inspect`, *Port forwarding*): the phone then opens `http://localhost:8100`, camera included.
 
 Emails go to the API log unless Gmail credentials are set (`api/.env`); demo and example addresses are never
 emailed. The admin signs in at `/admin/login` with `ADMIN_EMAIL` and the password from `ADMIN_INITIAL_PASSWORD`.
@@ -129,10 +132,10 @@ emailed. The admin signs in at `/admin/login` with `ADMIN_EMAIL` and the passwor
 
 | | Command | What |
 |---|---|---|
-| API | `uv run pytest -q` | 176 tests against real MongoDB and Redis |
+| API | `uv run pytest -q` | 194 tests against real MongoDB and Redis |
 | API | `uv run ruff check . && uv run mypy . && uv run lint-imports` | lint, strict types, architecture rules |
-| Web | `npm run lint && npm run typecheck && npm test` | ESLint, TypeScript, 44 Vitest tests (translations complete, page guides, formatting) |
-| Web | `npm run e2e` | 81 Playwright tests with axe accessibility checks, against a running site |
+| Web | `npm run lint && npm run typecheck && npm test` | ESLint, TypeScript, 47 Vitest tests (translations complete, page guides, formatting) |
+| Web | `npm run e2e` | 107 Playwright tests with axe accessibility checks, against a running site |
 
 GitHub Actions runs all of these on every pull request, plus a production build, `pip-audit` and `npm audit`, and
 Lighthouse (performance, accessibility, best practices and SEO each at least 90 on desktop).

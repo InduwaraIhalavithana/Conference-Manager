@@ -11,14 +11,14 @@ import { errorMessage, type UserErrorLike } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 
 /** An API UserError, "no connection", or a message the form found itself (already translated). */
-export type FormError = (UserErrorLike & { field?: string | null }) | { code: "NETWORK" } | { code: "LOCAL"; text: string };
+export type FormError = (UserErrorLike & { field?: string | null; text?: string }) | { code: "NETWORK" } | { code: "LOCAL"; text: string };
 
 export function ErrorNote({ error }: { error: FormError | null }) {
   const t = useTranslations();
   if (!error) return null;
   let text: string;
   if (error.code === "NETWORK") text = t("err_network");
-  else if ("text" in error) text = error.text;
+  else if ("text" in error && error.text) text = error.text;
   else text = errorMessage(t, error as UserErrorLike);
   return (
     <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">

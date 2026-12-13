@@ -25,6 +25,8 @@ from app.repositories import accounts, messages, sessions
 from app.services import email, ratelimit
 
 VERIFY_PURPOSE = "verify"
+# Two tabs (or a retried request) can present a refresh token just after it was rotated; that is not theft.
+REFRESH_LEEWAY = timedelta(seconds=20)
 
 
 # ── Inputs (validated here, so every API style gets the same rules) ─────────────────────────────────
@@ -77,7 +79,7 @@ class SignedIn:
     session_id: str
     access_token: str
     access_expires_at: datetime
-    refresh_token: str
+    refresh_token: str | None  # None: the browser already holds (or is about to get) a newer one
     refresh_expires_at: datetime
 
 
@@ -138,18 +140,33 @@ async def _issue_tokens(session: AuthSession, subject: Organizer | Admin, rotate
         session, old_jti=old, new_jti=refresh_claims.jti, expires_at=refresh_claims.expires_at
     ):
         raise DomainError(ErrorCode.SESSION_EXPIRED, "Your session has ended: sign in again")
+    return _signed_in(session, subject, refresh, refresh_claims.expires_at)
+
+
+def _signed_in(
+    session: AuthSession, subject: Organizer | Admin, refresh: str | None, refresh_expires_at: datetime
+) -> SignedIn:
+    assert session.id is not None and subject.id is not None
     access, access_claims = encode_token(
-        _secret(), subject_id=str(subject.id), subject_type=session.subject_type, session_id=sid,
-        kind="access", lifetime=timedelta(minutes=settings.access_token_minutes),
+        _secret(), subject_id=str(subject.id), subject_type=session.subject_type, session_id=str(session.id),
+        kind="access", lifetime=timedelta(minutes=get_settings().access_token_minutes),
     )  # fmt: skip
     return SignedIn(
         subject_type=session.subject_type,
         subject=subject,
-        session_id=sid,
+        session_id=str(session.id),
         access_token=access,
         access_expires_at=access_claims.expires_at,
         refresh_token=refresh,
-        refresh_expires_at=refresh_claims.expires_at,
+        refresh_expires_at=refresh_expires_at,
+    )
+
+
+def _just_rotated(session: AuthSession, jti: str) -> bool:
+    return (
+        jti == session.previous_jti
+        and session.rotated_at is not None
+        and utcnow() - session.rotated_at <= REFRESH_LEEWAY
     )
 
 
@@ -186,7 +203,7 @@ async def refresh(refresh_token: str | None, ip: str) -> SignedIn:
     session = await sessions.session_by_id(claims.session_id)
     if session is None or session.revoked_at is not None or session.expires_at < datetime.now(UTC):
         raise expired
-    if claims.jti != session.current_jti:
+    if claims.jti != session.current_jti and not _just_rotated(session, claims.jti):
         # An old refresh token came back: someone may have copied it. End the session everywhere.
         await sessions.revoke(session, "refresh_token_reused")
         await messages.log_activity(
@@ -197,7 +214,15 @@ async def refresh(refresh_token: str | None, ip: str) -> SignedIn:
     if subject is None or (isinstance(subject, Organizer) and subject.is_suspended):
         await sessions.revoke(session, "subject_unavailable")
         raise expired
-    return await _issue_tokens(session, subject, rotate_from=claims.jti)
+    if claims.jti == session.current_jti:
+        try:
+            return await _issue_tokens(session, subject, rotate_from=claims.jti)
+        except DomainError:
+            # Another request with the same token got there first.
+            session = await sessions.session_by_id(claims.session_id)
+            if session is None or session.revoked_at is not None or not _just_rotated(session, claims.jti):
+                raise
+    return _signed_in(session, subject, None, session.expires_at)
 
 
 async def logout(viewer_session_id: str | None, refresh_token: str | None) -> None:
@@ -261,11 +286,11 @@ async def verify_email(ip: str, user_agent: str | None, email_addr: str, code: s
         raise DomainError(ErrorCode.CODE_INVALID, "That code is not right", remaining=codes.MAX_ATTEMPTS)
     if organizer.is_suspended:
         raise DomainError(ErrorCode.ACCOUNT_SUSPENDED, "This account is suspended")
-    result = codes.check(_secret(), VERIFY_PURPOSE, str(organizer.id), organizer.verify, code)
+    assert organizer.id is not None
+    claimed = await accounts.claim_code_attempt(organizer.id, codes.MAX_ATTEMPTS)
+    result = codes.judge(_secret(), VERIFY_PURPOSE, str(organizer.id), organizer.verify, claimed, code)
     if not result.ok:
         assert result.stored is not None
-        organizer.verify = result.stored
-        await accounts.save_organizer(organizer)
         raise codes.wrong_code_error(result.stored)
     organizer.verify = None
     organizer.email_verified_at = utcnow()

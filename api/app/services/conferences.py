@@ -250,10 +250,32 @@ def _local_dates(starts_at: datetime, ends_at: datetime, tz: str) -> list[date]:
     return [first + timedelta(days=i) for i in range((last - first).days + 1)]
 
 
+def _move_agenda(conference: Conference, dates: list[date]) -> None:
+    """When the first day changes, day labels and sessions move with it, keeping their time of day. A conference
+    that only gets longer or shorter keeps its sessions on their dates, unless they would be left outside."""
+    if not conference.days:
+        return
+    shift = dates[0] - conference.days[0].date
+    if not shift:
+        return
+    same_length = len(dates) == len(conference.days)
+    left_outside = any(s.day not in dates for s in conference.sessions)
+    if not (same_length or left_outside) or any(s.day + shift not in dates for s in conference.sessions):
+        return
+    zone = ZoneInfo(conference.timezone)
+    for session in conference.sessions:
+        session.day += shift
+        session.starts_at = (session.starts_at.astimezone(zone) + shift).astimezone(UTC)
+        session.ends_at = (session.ends_at.astimezone(zone) + shift).astimezone(UTC)
+    for entry in conference.days:
+        entry.date += shift
+
+
 def _apply(conference: Conference, body: ConferenceInput) -> None:
     dates = _local_dates(body.starts_at, body.ends_at, body.timezone)
     if len(dates) > MAX_DAYS:
         raise DomainError(ErrorCode.VALIDATION, f"A conference can last at most {MAX_DAYS} days", field="endsAt")
+    _move_agenda(conference, dates)
     outside = [s for s in conference.sessions if s.day not in dates]
     if outside:
         raise DomainError(
@@ -352,7 +374,11 @@ async def update(viewer: Viewer | None, conference_id: str, **data: object) -> C
     old_capacity = conference.capacity
     if body.cover_url and body.cover_url != old_cover:
         uploads.require_own_upload(body.cover_url, "cover")
+    published = conference.status == "published"
+    missing_before = set(publish_problems(conference)) if published else set()
     _apply(conference, body)
+    if published:
+        _keep_publishable(conference, missing_before)
     conference.cover_url = body.cover_url
     await _save(conference)
     if old_cover and old_cover != conference.cover_url:
@@ -381,6 +407,22 @@ def publish_problems(conference: Conference) -> list[str]:
     if conference.capacity is None:
         problems.append("NEEDS_CAPACITY")
     return problems
+
+
+_PROBLEM_FIELDS = {"NEEDS_PLACE": "city", "NEEDS_CAPACITY": "capacity"}
+
+
+def _keep_publishable(conference: Conference, missing_before: set[str]) -> None:
+    """An edit may not take away a published conference's place or capacity. Something that was already missing
+    (older data) does not block editing the rest."""
+    for problem in publish_problems(conference):
+        field = _PROBLEM_FIELDS.get(problem)
+        if field and problem not in missing_before:
+            raise DomainError(
+                ErrorCode.NOT_PUBLISHABLE,
+                "This conference is published: " + PUBLISH_PROBLEMS[problem],
+                field=field,
+            )
 
 
 async def publish(viewer: Viewer | None, conference_id: str) -> Conference:

@@ -27,7 +27,7 @@ def set_session(
     *,
     access: str,
     access_expires: datetime,
-    refresh: str,
+    refresh: str | None,
     refresh_expires: datetime,
     who: str,
 ) -> None:
@@ -35,9 +35,10 @@ def set_session(
     response.set_cookie(
         ACCESS, access, max_age=_max_age(access_expires), httponly=True, secure=secure, samesite="lax", path="/"
     )
-    response.set_cookie(
-        REFRESH, refresh, max_age=_max_age(refresh_expires), httponly=True, secure=secure, samesite="lax", path="/"
-    )
+    if refresh is not None:
+        response.set_cookie(
+            REFRESH, refresh, max_age=_max_age(refresh_expires), httponly=True, secure=secure, samesite="lax", path="/"
+        )
     response.set_cookie(
         WHO, who, max_age=_max_age(refresh_expires), httponly=False, secure=secure, samesite="lax", path="/"
     )

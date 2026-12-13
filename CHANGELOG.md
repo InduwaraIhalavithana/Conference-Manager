@@ -5,6 +5,23 @@ reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 
 ## v3 (in progress)
 
+### Final fix pass (2026-12-13)
+- Published conferences keep their seat limit and city or online link; one with an agenda can be moved to new dates.
+- Two tabs renewing a sign-in at once no longer sign you out; parallel wrong codes get five checks only.
+- Image upload and the attendee list download work after 15 minutes without activity.
+- Signing out warns about ticket scans still waiting on the device. A desk opened offline stays open when the
+  connection returns, and its live numbers come back after signing in from another tab.
+- No "starts soon", "started" or feedback emails for hidden conferences; internal error text is no longer sent to
+  browsers; a visitor hanging up is no longer counted as a server error.
+- An unknown address shows the site's own page in the reader's language. Phone fixes (Tamil About and Contact,
+  editor tabs), a smaller empty cover box on wide screens, the city named once, a 30-day chart with quiet days.
+- More than 256 open live pages no longer make every other request wait; random "server problem" errors after a
+  quiet moment are gone (the API keeps idle connections longer than the website).
+- Long Tamil and Sinhala words no longer spill out of titles and cards; the "waiting for email confirmation" badge
+  is readable in the light theme; the home search and the contact topics show keyboard focus; a tall guide step starts
+  at its top; the menu button's loading placeholder is hidden from screen readers.
+- The local website listens on this computer only (`127.0.0.1`); `minimatch` updated (development packages).
+
 ### Live pages and sign-in limits (2026-12-13)
 - Many open live pages no longer stop sign-in: each API process now listens to Redis once for all of them.
 - A made-up `X-Forwarded-For` header no longer gets its own sign-in limit; the website replaces it with the

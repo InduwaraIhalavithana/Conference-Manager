@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dateBadge, formatDate, formatNumber, formatRange, formatTime, localized } from "@/lib/format";
+import { dateBadge, formatDate, formatNumber, formatRange, formatTime, joinPlace, localized } from "@/lib/format";
 
 // 2026-12-01 09:30 in Colombo (UTC+05:30).
 const START = "2026-12-01T04:00:00Z";
@@ -49,5 +49,14 @@ describe("numbers and text", () => {
     expect(localized({ en: "Hello", si: "", ta: null }, "si")).toBe("Hello");
     expect(localized({ en: "Hello", si: "ආයුබෝවන්", ta: null }, "si")).toBe("ආයුබෝවන්");
     expect(localized(null, "ta")).toBe("");
+  });
+});
+
+describe("venue line", () => {
+  it("names a city once when the address already has it, or repeats", () => {
+    expect(joinPlace(["Beach Hall", "Ethukala, Negombo", "Negombo"])).toBe("Beach Hall, Ethukala, Negombo");
+    expect(joinPlace(["Negombo", null, "negombo"])).toBe("Negombo");
+    expect(joinPlace(["Town Hall", "1 Galle Road", "Galle"])).toBe("Town Hall, 1 Galle Road, Galle");
+    expect(joinPlace([null, "", undefined])).toBe("");
   });
 });

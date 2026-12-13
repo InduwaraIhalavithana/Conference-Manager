@@ -25,7 +25,15 @@ async def session_by_id(session_id: str) -> AuthSession | None:
 async def rotate(session: AuthSession, *, old_jti: str, new_jti: str, expires_at: datetime) -> bool:
     """Swap the refresh token id atomically. False when another request already rotated it (or it was revoked)."""
     result = await AuthSession.find_one({"_id": session.id, "current_jti": old_jti, "revoked_at": None}).update(
-        {"$set": {"current_jti": new_jti, "expires_at": expires_at, "last_used_at": utcnow()}}
+        {
+            "$set": {
+                "current_jti": new_jti,
+                "previous_jti": old_jti,
+                "rotated_at": utcnow(),
+                "expires_at": expires_at,
+                "last_used_at": utcnow(),
+            }
+        }
     )
     return isinstance(result, UpdateResult) and result.modified_count == 1
 

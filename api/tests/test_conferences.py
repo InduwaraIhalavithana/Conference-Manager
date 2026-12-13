@@ -249,9 +249,10 @@ async def test_agenda_rules(api: Api, other_api: Api) -> None:
     ghost = {**talk, "speakerIds": ["000000000000"], "room": None}
     assert (await api.gql(UPSERT_SESSION, {"c": c, "input": ghost}))["data"]["upsertSession"]["field"] == "speakerIds"
 
-    # Moving the conference away from its sessions is refused.
+    # Moving the whole conference takes its sessions along (tests/test_final_pass.py checks their times).
     moved_conf = conf_input(capacity=100, startsAt=day(50, 9), endsAt=day(51, 17))
-    assert (await api.gql(UPDATE, {"id": c, "input": moved_conf}))["data"]["updateConference"]["code"] == "VALIDATION"
+    moved = (await api.gql(UPDATE, {"id": c, "input": moved_conf}))["data"]["updateConference"]
+    assert moved["__typename"] == "Conference", moved
 
     remove_speaker = "mutation($c: ID!, $s: ID!) { removeSpeaker(conferenceId: $c, speakerId: $s) { __typename } }"
     remove_track = "mutation($c: ID!, $t: ID!) { removeTrack(conferenceId: $c, trackId: $t) { __typename } }"

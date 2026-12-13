@@ -122,7 +122,13 @@ export function DetailsForm({
     if (result?.__typename === "Conference") {
       toast.success(t("saved"));
       onSaved?.(result);
-    } else setError(result ? (result as FormError) : { code: "NETWORK" });
+    } else {
+      const failed = result ? (result as FormError) : { code: "NETWORK" as const };
+      // A published conference may not lose these two: say which one the organizer just cleared.
+      if (failed.code === "NOT_PUBLISHABLE" && "field" in failed && (failed.field === "capacity" || failed.field === "city")) {
+        setError({ ...failed, text: t(`pub_keep_${failed.field}`) });
+      } else setError(failed);
+    }
   }
 
   return (

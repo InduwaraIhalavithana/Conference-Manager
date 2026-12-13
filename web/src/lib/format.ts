@@ -135,3 +135,10 @@ export function localized(text: { en: string; si?: string | null; ta?: string | 
   if (!text) return "";
   return (locale === "si" ? text.si : locale === "ta" ? text.ta : null) || text.en;
 }
+
+/** Venue, address and city as one line, without repeating a part the address already names. */
+export function joinPlace(parts: (string | null | undefined)[]): string {
+  const given = parts.filter((p): p is string => Boolean(p?.trim()));
+  const pieces = (text: string) => text.split(",").map((t) => t.trim().toLowerCase());
+  return given.filter((part, i) => !given.some((other, j) => j !== i && pieces(other).includes(part.trim().toLowerCase()) && (j < i || pieces(other).length > 1))).join(", ");
+}

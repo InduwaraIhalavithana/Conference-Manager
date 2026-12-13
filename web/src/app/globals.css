@@ -177,6 +177,10 @@
     @apply font-sans;
     scroll-behavior: smooth;
   }
+  /* A guide step scrolls to its target: keep its top below the sticky header. */
+  [data-tour] {
+    scroll-margin-top: 5.5rem;
+  }
   /* Sinhala and Tamil script need more line height than Latin to stay readable. */
   html:lang(si),
   html:lang(ta) {

@@ -20,6 +20,9 @@ class AuthSession(Document):
     subject_type: Literal["organizer", "admin"]
     subject_id: PydanticObjectId
     current_jti: str
+    # The one rotated out last, and when: two tabs can send it at the same moment (see services/auth.refresh).
+    previous_jti: str | None = None
+    rotated_at: datetime | None = None
     expires_at: datetime
     revoked_at: datetime | None = None
     revoked_reason: str | None = None

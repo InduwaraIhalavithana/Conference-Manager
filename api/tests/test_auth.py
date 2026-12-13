@@ -263,6 +263,8 @@ async def test_reusing_an_old_refresh_token_revokes_the_session(api: Api) -> Non
     await register_and_verify(api, email)
     stolen = api.http.cookies["cm_refresh"]
     await api.gql(REFRESH)  # the real owner refreshes, so `stolen` is now old
+    # Past the few seconds in which two tabs may still send the old one.
+    await AuthSession.find({"revoked_at": None}).update({"$set": {"rotated_at": datetime(2000, 1, 1, tzinfo=UTC)}})
 
     api.http.cookies.set("cm_refresh", stolen)
     res = (await api.gql(REFRESH))["data"]["refresh"]

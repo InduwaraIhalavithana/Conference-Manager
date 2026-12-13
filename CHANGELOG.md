@@ -5,6 +5,12 @@ reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 
 ## v3 (in progress)
 
+### Check-in desk (2026-12-13)
+- A scan saved offline now stays on the device until the server has decided about the ticket; being signed out or
+  sending too many at once no longer deletes it. Refused scans stay listed until dismissed.
+- A desk opened from anywhere in the site can be reloaded offline and keeps taking scans.
+- The live numbers come back after the sign-in is renewed, and the typed code box has its full width on phones.
+
 ### Faster local start
 - `start-services.bat` now runs a production build of the website, so pages open quickly. Use `npm run dev` for
   live reload while editing. The Next.js developer button is hidden.

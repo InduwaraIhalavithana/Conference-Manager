@@ -11,7 +11,6 @@ import { FeedbackPanel } from "@/components/organizer/feedback-panel";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatDate, formatDay, formatNumber, formatTime } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
 const COLORS = { primary: "var(--chart-1, #0284c7)", left: "var(--destructive)", wait: "#f59e0b", arrivals: "#10b981" };
 const AXIS = { fontSize: 12, fill: "var(--muted-foreground)" };
@@ -55,16 +54,16 @@ export function AnalyticsPage({ initialConference }: { initialConference: string
   );
 }
 
-function Tile({ label, value, sub, icon: Icon, tone }: { label: string; value: string; sub?: string; icon: typeof Users; tone: string }) {
+function Tile({ label, value, sub, icon: Icon }: { label: string; value: string; sub?: string; icon: typeof Users }) {
   return (
     <div className="flex animate-rise flex-col-reverse rounded-2xl border bg-card p-4 shadow-sm">
-      <dt className="text-sm text-muted-foreground">
+      <dt className="text-xs text-muted-foreground xl:text-sm">
         {label}
         {sub && <span className="block text-xs">{sub}</span>}
       </dt>
       <dd className="mb-2 flex items-center justify-between">
         <span className="text-3xl font-extrabold tabular-nums">{value}</span>
-        <span className={cn("inline-flex size-10 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow", tone)}>
+        <span className="inline-flex size-10 items-center justify-center rounded-xl bg-primary/12 text-primary">
           <Icon className="size-5" aria-hidden />
         </span>
       </dd>
@@ -101,10 +100,10 @@ function OverviewView({ overview }: { overview: { byDay: { day: string; register
   return (
     <div className="space-y-6">
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Tile label={t("an_last_30")} value={formatNumber(total, locale)} icon={Users} tone="from-sky-500 to-blue-600" />
-        <Tile label={t("avg_fill")} sub={t("avg_fill_sub")} value={avgFill === null ? "–" : `${avgFill}%`} icon={BarChart3} tone="from-violet-500 to-fuchsia-600" />
-        <Tile label={t("stat_registered")} value={formatNumber(registered, locale)} icon={CheckCircle2} tone="from-emerald-500 to-teal-600" />
-        <Tile label={t("stat_checked_in")} value={formatNumber(checkedIn, locale)} sub={pct(checkedIn, registered)} icon={ScanLine} tone="from-amber-500 to-orange-600" />
+        <Tile label={t("an_last_30")} value={formatNumber(total, locale)} icon={Users} />
+        <Tile label={t("avg_fill")} sub={t("avg_fill_sub")} value={avgFill === null ? "–" : `${avgFill}%`} icon={BarChart3} />
+        <Tile label={t("stat_registered")} value={formatNumber(registered, locale)} icon={CheckCircle2} />
+        <Tile label={t("stat_checked_in")} value={formatNumber(checkedIn, locale)} sub={pct(checkedIn, registered)} icon={ScanLine} />
       </dl>
       <ChartCard title={t("an_last_30")} empty={days.every((d) => d.registered === 0)}>
         <ResponsiveContainer>
@@ -169,10 +168,10 @@ function ConferenceView({ id }: { id: string }) {
   return (
     <div className="space-y-6">
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Tile label={t("an_fill")} value={pct(a.registered, a.capacity)} sub={a.capacity ? `${formatNumber(a.registered, locale)} / ${formatNumber(a.capacity, locale)}` : undefined} icon={BarChart3} tone="from-sky-500 to-blue-600" />
-        <Tile label={t("an_confirm_rate")} value={pct(a.everConfirmed, a.totalSignups)} icon={CheckCircle2} tone="from-emerald-500 to-teal-600" />
-        <Tile label={t("an_show_rate")} value={pct(a.checkedIn, a.confirmed)} sub={`${formatNumber(a.checkedIn, locale)} / ${formatNumber(a.confirmed, locale)}`} icon={ScanLine} tone="from-violet-500 to-fuchsia-600" />
-        <Tile label={t("stat_waitlisted")} value={formatNumber(a.waitlisted, locale)} icon={Users} tone="from-amber-500 to-orange-600" />
+        <Tile label={t("an_fill")} value={pct(a.registered, a.capacity)} sub={a.capacity ? `${formatNumber(a.registered, locale)} / ${formatNumber(a.capacity, locale)}` : undefined} icon={BarChart3} />
+        <Tile label={t("an_confirm_rate")} value={pct(a.everConfirmed, a.totalSignups)} icon={CheckCircle2} />
+        <Tile label={t("an_show_rate")} value={pct(a.checkedIn, a.confirmed)} sub={`${formatNumber(a.checkedIn, locale)} / ${formatNumber(a.confirmed, locale)}`} icon={ScanLine} />
+        <Tile label={t("stat_waitlisted")} value={formatNumber(a.waitlisted, locale)} icon={Users} />
       </dl>
       <div className="grid gap-6 xl:grid-cols-2">
         <ChartCard title={t("an_by_day")} empty={days.length === 0}>

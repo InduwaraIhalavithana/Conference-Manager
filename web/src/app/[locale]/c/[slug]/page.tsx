@@ -8,10 +8,10 @@ import { Suspense, cache } from "react";
 import { Agenda, Avatar } from "@/components/conference/agenda";
 import { CategoryChip, LiveBadge } from "@/components/conference/conference-card";
 import { AddToCalendar, CopyLink, VenueMapLazy } from "@/components/conference/client-widgets";
+import { Cover } from "@/components/conference/cover-art";
 import { RegisterPanel } from "@/components/conference/register-panel";
 import { graphql } from "@/graphql/generated";
 import type { Locale } from "@/i18n/routing";
-import { CATEGORIES } from "@/lib/categories";
 import { formatDate, formatRange, formatTime, joinPlace, localized } from "@/lib/format";
 import { query } from "@/lib/graphql/server";
 import { alternates } from "@/lib/seo";
@@ -113,15 +113,12 @@ async function ConferenceView({ params }: { params: PageProps<"/[locale]/c/[slug
 
   return (
     <article>
-      <header className="relative overflow-hidden border-b">
-        <div className={`absolute inset-0 bg-gradient-to-br ${CATEGORIES[c.category].cover}`} aria-hidden>
-          {c.coverUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={`/api${c.coverUrl}`} alt="" className="size-full object-cover" />
-          )}
+      <header className="border-b bg-band">
+        <div className="mx-auto grid max-w-page grid-cols-[minmax(0,1fr)] items-center gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]">
+        <div className="order-first h-44 overflow-hidden rounded-3xl border shadow-lg sm:h-60 lg:order-last lg:h-72">
+          <Cover conference={c} />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/85 to-background/20" aria-hidden />
-        <div className="relative mx-auto max-w-page px-4 pb-10 pt-28 sm:px-6 lg:pt-40">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <CategoryChip category={c.category} className="bg-background/80" />
             {c.live && <LiveBadge />}
@@ -132,11 +129,11 @@ async function ConferenceView({ params }: { params: PageProps<"/[locale]/c/[slug
               </span>
             ))}
           </div>
-          <h1 className={`mt-4 max-w-4xl text-4xl font-extrabold tracking-tight sm:text-5xl ${cancelled ? "line-through decoration-destructive/70" : ""}`}>
+          <h1 className={`mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl ${cancelled ? "line-through decoration-destructive/70" : ""}`}>
             {title}
           </h1>
-          {c.summary && <p className="mt-3 max-w-3xl text-lg text-muted-foreground">{localized(c.summary, locale)}</p>}
-          <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+          {c.summary && <p className="mt-3 text-muted-foreground">{localized(c.summary, locale)}</p>}
+          <dl className="mt-5 grid gap-2.5 text-sm">
             <div className="flex items-center gap-2">
               <CalendarRange className="size-5 text-primary" aria-hidden />
               <dt className="sr-only">{t("field_date")}</dt>
@@ -160,6 +157,7 @@ async function ConferenceView({ params }: { params: PageProps<"/[locale]/c/[slug
               </div>
             )}
           </dl>
+        </div>
         </div>
       </header>
 
@@ -194,14 +192,14 @@ async function ConferenceView({ params }: { params: PageProps<"/[locale]/c/[slug
               <h2 id="speakers" className="mb-4 text-2xl font-extrabold">
                 {t("speakers")}
               </h2>
-              <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+              <div className="grid gap-x-6 rounded-2xl border bg-card px-4 sm:grid-cols-2">
                 {c.speakers.map((s) => (
-                  <div key={s.id} id={`speaker-${s.id}`} className="flex scroll-mt-24 gap-4 rounded-2xl border bg-card p-4">
-                    <Avatar name={s.name} photoUrl={s.photoUrl} size="size-16" />
+                  <div key={s.id} id={`speaker-${s.id}`} className="flex scroll-mt-24 gap-3 py-3">
+                    <Avatar name={s.name} photoUrl={s.photoUrl} size="size-12" />
                     <div className="min-w-0">
                       <h3 className="font-bold">{s.name}</h3>
                       <p className="text-sm text-muted-foreground">{[s.jobTitle, s.organization].filter(Boolean).join(" · ")}</p>
-                      {s.bio && <p className="mt-2 text-sm">{localized(s.bio, locale)}</p>}
+                      {s.bio && <p className="mt-1 text-sm">{localized(s.bio, locale)}</p>}
                       {s.links.length > 0 && (
                         <ul className="mt-2 flex flex-wrap gap-2">
                           {s.links.map((link) => (

@@ -1,6 +1,7 @@
 import { CalendarDays, MapPin, Navigation, Users, Wifi } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { Cover } from "@/components/conference/cover-art";
 import { graphql } from "@/graphql/generated";
 import type { ConferenceCardFieldsFragment } from "@/graphql/generated/graphql";
 import { Link } from "@/i18n/navigation";
@@ -102,18 +103,8 @@ export function ConferenceCard({
       className="card-sheen group flex animate-rise flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10 focus-visible:ring-2 focus-visible:ring-ring"
       style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
     >
-      <div className={cn("relative aspect-[16/8] overflow-hidden bg-gradient-to-br", CATEGORIES[c.category].cover)}>
-        {c.coverUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={`/api${c.coverUrl}`}
-            alt=""
-            loading="lazy"
-            className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <div className="absolute inset-0 opacity-30 [background:radial-gradient(circle_at_20%_20%,white,transparent_45%)]" />
-        )}
+      <div className="relative aspect-[16/8] overflow-hidden">
+        <Cover conference={c} className="transition-transform duration-500 group-hover:scale-105" />
         <div className="absolute left-3 top-3 flex flex-col items-center rounded-xl bg-background/90 px-2.5 py-1.5 text-center shadow backdrop-blur">
           <span className="text-[0.65rem] font-bold uppercase tracking-wide text-primary">{badge.month}</span>
           <span className="text-xl font-extrabold leading-none">{badge.day}</span>
@@ -147,6 +138,38 @@ export function ConferenceCard({
               {t("distance_km", { km: formatNumber(c.distanceKm, locale) })}
             </p>
           )}
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+/** One line of the home page's list: a small cover with the date on it, then what and where. */
+export function ConferenceRow({ conference: c }: { conference: ConferenceCardFieldsFragment }) {
+  const t = useTranslations();
+  const locale = useLocale() as Locale;
+  const badge = dateBadge(c.startsAt, locale, c.timezone);
+  return (
+    <Link
+      href={`/c/${c.slug}`}
+      className="group flex animate-rise gap-3 rounded-2xl border bg-card p-2.5 transition hover:border-primary/50 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <div className="relative w-24 shrink-0 self-stretch overflow-hidden rounded-xl sm:w-32">
+        <Cover conference={c} className="absolute inset-0" />
+        <div className="absolute left-1.5 top-1.5 flex flex-col items-center rounded-lg bg-background/90 px-2 py-1 shadow">
+          <span className="text-[0.65rem] font-bold uppercase text-primary">{badge.month}</span>
+          <span className="text-lg font-extrabold leading-none">{badge.day}</span>
+        </div>
+      </div>
+      <div className="min-w-0 flex-1 space-y-1.5 py-0.5">
+        <h3 className="line-clamp-2 font-bold leading-snug group-hover:text-primary">{localized(c.title, locale)}</h3>
+        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          {c.city ? <MapPin className="size-3.5 shrink-0 text-primary" aria-hidden /> : <Wifi className="size-3.5 shrink-0 text-primary" aria-hidden />}
+          <span className="truncate">{c.city ? [c.venue.name, c.city].filter(Boolean).join(", ") : t("online_event")}</span>
+        </p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <CategoryChip category={c.category} />
+          <SeatsBadge capacity={c.capacity} seatsLeft={c.seatsLeft} />
         </div>
       </div>
     </Link>

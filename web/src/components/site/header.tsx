@@ -10,6 +10,7 @@ import {
   ThemeToggle,
 } from "@/components/site/header-controls";
 import { AccountMenu } from "@/components/site/account-menu";
+import { HelpDock } from "@/components/tour/help-dock";
 import { Link } from "@/i18n/navigation";
 
 export function Header() {
@@ -33,6 +34,9 @@ export function Header() {
             <LanguageSwitcher />
           </Suspense>
           <ThemeToggle />
+          <Suspense fallback={<span className="size-9" />}>
+            <HelpDock />
+          </Suspense>
           <AccountMenu />
           <Suspense fallback={<MobileMenuFallback />}>
             <MobileMenu />

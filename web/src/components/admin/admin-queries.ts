@@ -204,3 +204,11 @@ export const SendFeedback = graphql(`
     }
   }
 `);
+
+export const AdminUpcomingQuery = graphql(`
+  query AdminUpcoming {
+    conferences(first: 4) {
+      edges { node { ...ConferenceCardFields } }
+    }
+  }
+`);

@@ -4,7 +4,8 @@
     uv run python -m scripts.seed_demo --yes --remove                    # delete everything the seed added
 
 - Demo organizers use @demo.conferencehub.lk addresses and attendees @attendee.demo.conferencehub.lk; both
-  domains are on the never-email list, so nobody real is ever written to. Generated images are named demo-*.webp.
+  domains are on the never-email list, so nobody real is ever written to. Generated portraits are named demo-*.webp; conferences get no
+  picture, so the website draws their cover.
 - The demo organizers' password is given on the command line each time and never stored anywhere but as a hash.
 - What you get: about 24 organizers (one suspended), around 60 conferences across Sri Lanka from five months ago
   to six months ahead (some running today, some in Sinhala or Tamil, some over two days with tracks), agendas
@@ -16,7 +17,6 @@
 
 import argparse
 import asyncio
-import math
 import random
 import sys
 from datetime import UTC, date, datetime, time, timedelta
@@ -24,7 +24,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from beanie import PydanticObjectId
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 from app.core.passwords import hash_password
 from app.core.settings import get_settings
@@ -151,12 +151,9 @@ CONTACTS = [("Shanika Perera", "attending", "I registered for a conference but c
             ("Andrea Jansz", "technical", "The camera does not start on my laptop at the check-in desk. Any tips?"),
             ("Ravindu Herath", "general", "Can attendees register for several conferences with the same email address?"),
             ("Priyanthi Rajan", "general", "Thank you for the Tamil interface, it made a big difference for our audience.")]  # fmt: skip
-CAT_COLORS = {"tech": ((2, 132, 199), (79, 70, 229)), "health": ((5, 150, 105), (13, 148, 136)),
-              "education": ((124, 58, 237), (79, 70, 229)), "business": ((194, 65, 12), (190, 24, 93)),
-              "science": ((15, 118, 110), (2, 132, 199)), "arts": ((190, 24, 93), (124, 58, 237)),
-              "other": ((71, 85, 105), (30, 64, 175))}  # fmt: skip
-PALETTE = [((14, 165, 233), (99, 102, 241)), ((16, 185, 129), (13, 148, 136)), ((244, 114, 182), (168, 85, 247)),
-           ((251, 146, 60), (239, 68, 68)), ((56, 189, 248), (16, 185, 129)), ((129, 140, 248), (236, 72, 153))]  # fmt: skip
+# Portrait backgrounds: shades of the logo's sky and indigo only.
+PALETTE = [((14, 165, 233), (3, 105, 161)), ((99, 102, 241), (67, 56, 202)), ((2, 132, 199), (55, 48, 163)),
+           ((30, 64, 175), (30, 27, 75))]  # fmt: skip
 
 
 # ── Images ──────────────────────────────────────────────────────────────────────────────────────────
@@ -200,20 +197,6 @@ def portrait(name: str, key: str, folder: str) -> str:
         ((400 - (box[2] - box[0])) / 2, (400 - (box[3] - box[1])) / 2 - 30), initials, font=f, fill=(255, 255, 255, 235)
     )
     return save(img, folder, key)
-
-
-def cover(category: str, key: str) -> str:
-    a, b = CAT_COLORS[category]
-    img = gradient((1600, 900), a, b)
-    d = ImageDraw.Draw(img, "RGBA")
-    for _ in range(9):
-        r = rng.randint(80, 360)
-        x, y = rng.randint(-100, 1600), rng.randint(-100, 900)
-        d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, rng.randint(14, 34)))
-    for i in range(14):
-        y = 560 + i * 26
-        d.line((0, y + math.sin(i) * 20, 1600, y - 80 + math.cos(i) * 30), fill=(255, 255, 255, 26), width=3)
-    return save(img.filter(ImageFilter.GaussianBlur(1.2)), "covers", key)
 
 
 # ── Data ────────────────────────────────────────────────────────────────────────────────────────────
@@ -446,8 +429,6 @@ async def seed(password: str) -> None:
                 created_at=created, updated_at=created, published_at=created if status == "published" else None,
                 reminders_sent_at=starts_at - timedelta(days=1) if starts_at < now + timedelta(days=1) else None,
             )  # fmt: skip
-            if rng.random() < 0.9:
-                conf.cover_url = cover(category, slug[:40])
             agenda(conf, lang, days, start, end)
             await conf.insert()
             counts["conferences"] += 1

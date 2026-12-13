@@ -5,6 +5,16 @@ reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 
 ## v3 (in progress)
 
+### Public-page restyle (2026-12-13)
+- A shorter home page: search, topics and live figures at the top, upcoming conferences as rows beside the cities,
+  and one strip for organizers in place of the feature and step cards.
+- One sky and indigo colour family, and drawn cover art per topic where a conference has no cover image.
+- **Need help?** moved from a floating button to the top bar, so it covers nothing.
+- About, sign-in, Help, legal, ticket, dashboard and analytics pages tidied to match; the admin overview shows the next
+  conferences and its guide covers them.
+- Phone fixes: admin organizer and conference rows no longer overlap in Tamil, and long Tamil labels stay inside their
+  boxes.
+
 ### Final fix pass (2026-12-13)
 - Published conferences keep their seat limit and city or online link; one with an agenda can be moved to new dates.
 - Two tabs renewing a sign-in at once no longer sign you out; parallel wrong codes get five checks only.

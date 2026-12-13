@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useMutation, useQuery } from "urql";
 
+import { Cover } from "@/components/conference/cover-art";
 import { CategoryChip } from "@/components/conference/conference-card";
 import { DeleteConference, DuplicateConference, MyConferencesQuery } from "@/components/organizer/conference-queries";
 import { ConfirmDialog, StatusBadge } from "@/components/organizer/editor-bits";
@@ -15,7 +16,6 @@ import { Input } from "@/components/ui/input";
 import type { MyConferencesQuery as Result } from "@/graphql/generated/graphql";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { CATEGORIES } from "@/lib/categories";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber, formatRange, localized } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -131,13 +131,13 @@ function ConferenceRow({ conference: c, locale, onChanged }: { conference: Item;
 
   return (
     <li className="group flex animate-rise flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
-      <div className={cn("relative h-24 bg-gradient-to-br", CATEGORIES[c.category].cover)}>
-        {c.coverUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/api${c.coverUrl}`} alt="" className="size-full object-cover" />
-        )}
+      <div className="relative h-24 overflow-hidden">
+        <Cover conference={c} />
         <div className="absolute left-3 top-3 flex gap-2">
-          <StatusBadge status={c.status} ended={c.ended} />
+          {/* A solid backing: the badge sits on a picture. */}
+          <span className="rounded-full bg-background">
+            <StatusBadge status={c.status} ended={c.ended} />
+          </span>
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">

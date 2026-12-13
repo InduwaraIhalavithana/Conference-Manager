@@ -54,9 +54,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const waiting = o ? o.contactsOpen + o.feedbackOpen : 0;
 
   return (
-    <div className="mx-auto grid max-w-page gap-6 px-4 py-8 sm:px-6 grid-cols-[minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)]">
+    <div data-app-shell className="mx-auto grid max-w-page gap-6 px-4 py-8 sm:px-6 grid-cols-[minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)]">
       <aside className="lg:sticky lg:top-24 lg:self-start">
-        <div className="mb-4 hidden items-center gap-3 rounded-2xl bg-gradient-to-br from-slate-800 to-indigo-950 p-3 text-white lg:flex">
+        <div className="mb-4 hidden items-center gap-3 rounded-2xl bg-indigo-950 p-3 text-white lg:flex">
           <ShieldCheck className="size-8 shrink-0" aria-hidden />
           <div className="min-w-0">
             <p className="truncate font-semibold">{t("admin_area")}</p>

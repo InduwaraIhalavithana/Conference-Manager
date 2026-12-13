@@ -9,6 +9,7 @@ import { MeQuery } from "@/components/organizer/queries";
 import { Avatar } from "@/components/site/account-menu";
 import type { MeQuery as MeQueryResult } from "@/graphql/generated/graphql";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { useWho } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 export type OrganizerMe = Extract<NonNullable<MeQueryResult["me"]>, { __typename: "Organizer" }>;
@@ -21,6 +22,8 @@ export function useOrganizer(): OrganizerMe {
   if (!me) throw new Error("useOrganizer outside OrganizerShell");
   return me;
 }
+
+const DESK = /^\/dashboard\/conferences\/[^/]+\/check-in$/;
 
 const NAV = [
   { href: "/dashboard", key: "nav_my_dashboard", icon: LayoutDashboard, exact: true },
@@ -42,8 +45,24 @@ export function OrganizerShell({ children }: { children: ReactNode }) {
   const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
-  const [{ data, fetching }] = useQuery({ query: MeQuery });
+  const [{ data, fetching, error }, askAgain] = useQuery({ query: MeQuery });
   const me = data?.me;
+  const who = useWho();
+  const unreachable = !data && Boolean(error?.networkError);
+  // With no connection the account cannot be checked, but the check-in desk still has to open and take scans.
+  // It holds no account data of its own, and the API checks every scan when it is sent.
+  const offlineDesk = unreachable && who === "organizer" && DESK.test(pathname);
+
+  useEffect(() => {
+    if (!unreachable) return;
+    const retry = () => askAgain({ requestPolicy: "network-only" });
+    window.addEventListener("online", retry);
+    const timer = window.setInterval(retry, 30_000);
+    return () => {
+      window.removeEventListener("online", retry);
+      window.clearInterval(timer);
+    };
+  }, [unreachable, askAgain]);
 
   useEffect(() => {
     if (fetching || data === undefined) return;
@@ -51,7 +70,8 @@ export function OrganizerShell({ children }: { children: ReactNode }) {
     else if (me.__typename === "Admin") router.replace("/admin");
   }, [me, data, fetching, pathname, router]);
 
-  if (!me || me.__typename !== "Organizer") {
+  const organizer = me?.__typename === "Organizer" ? me : null;
+  if (!organizer && !offlineDesk) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center" role="status">
         <Loader2 className="size-8 animate-spin text-primary" aria-label={t("loading")} />
@@ -62,18 +82,20 @@ export function OrganizerShell({ children }: { children: ReactNode }) {
   const current = activeItem(pathname);
 
   return (
-    <OrganizerContext value={me}>
+    <OrganizerContext value={organizer}>
       <div className="mx-auto grid max-w-page gap-6 px-4 py-8 sm:px-6 grid-cols-[minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="mb-4 hidden items-center gap-3 rounded-2xl border bg-card p-3 lg:flex">
-            <Avatar name={`${me.firstName} ${me.lastName}`} url={me.avatarUrl} className="size-10 text-sm" />
-            <div className="min-w-0">
-              <p className="truncate font-semibold">
-                {me.firstName} {me.lastName}
-              </p>
-              <p className="truncate text-xs text-muted-foreground">{me.organization ?? me.email}</p>
+          {organizer && (
+            <div className="mb-4 hidden items-center gap-3 rounded-2xl border bg-card p-3 lg:flex">
+              <Avatar name={`${organizer.firstName} ${organizer.lastName}`} url={organizer.avatarUrl} className="size-10 text-sm" />
+              <div className="min-w-0">
+                <p className="truncate font-semibold">
+                  {organizer.firstName} {organizer.lastName}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">{organizer.organization ?? organizer.email}</p>
+              </div>
             </div>
-          </div>
+          )}
           <nav aria-label={t("nav_my_dashboard")} className="flex gap-1 overflow-x-auto lg:flex-col">
             {NAV.map((item) => {
               const active = item.href === current;

@@ -3,7 +3,8 @@
 // Scans made while the desk is offline wait in IndexedDB (they survive a reload or a closed tab) and are sent,
 // with the time they were scanned, once the connection is back.
 
-export type QueuedScan = { id?: number; conferenceId: string; code: string; scannedAt: string };
+/** `rejected` is the server's reason for refusing a synced scan; it stays listed until the desk dismisses it. */
+export type QueuedScan = { id?: number; conferenceId: string; code: string; scannedAt: string; rejected?: string };
 
 const DB = "cm-checkin";
 const STORE = "queue";
@@ -38,6 +39,10 @@ export async function enqueue(scan: Omit<QueuedScan, "id">): Promise<void> {
 export async function pending(conferenceId: string): Promise<QueuedScan[]> {
   const all = await run<QueuedScan[]>("readonly", (store) => store.getAll() as IDBRequest<QueuedScan[]>);
   return all.filter((s) => s.conferenceId === conferenceId).sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
+}
+
+export async function update(scan: QueuedScan): Promise<void> {
+  await run("readwrite", (store) => store.put(scan));
 }
 
 export async function remove(id: number): Promise<void> {

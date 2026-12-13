@@ -66,15 +66,15 @@ if errorlevel 1 (
 )
 echo        MongoDB and Redis are ready.
 
-echo  [2/4] Starting API            ^| port 8100
-start "ConferenceHub | API :8100" cmd /c ""%ROOT%scripts\_run_api.bat""
-call :wait_for http://127.0.0.1:8100/health "API"
+echo  [2/4] Starting API            ^| port 8101
+start "ConferenceHub | API :8101" cmd /c ""%ROOT%scripts\_run_api.bat""
+call :wait_for http://127.0.0.1:8101/health "API"
 
 echo  [3/4] Starting worker         ^| emails + timed jobs
 start "ConferenceHub | Worker" cmd /c ""%ROOT%scripts\_run_worker.bat""
 echo        Worker window opened.
 
-echo  [4/4] Building and starting the website ^| port 8101 ^(the build takes a minute or two^)
+echo  [4/4] Building and starting the website ^| port 8100 ^(the build takes a minute or two^)
 pushd "%ROOT%web"
 call npm run build
 if errorlevel 1 (
@@ -83,16 +83,16 @@ if errorlevel 1 (
     goto :fail
 )
 popd
-start "ConferenceHub | Web :8101" cmd /c ""%ROOT%scripts\_run_web.bat""
-call :wait_for http://127.0.0.1:8101/en "Website"
+start "ConferenceHub | Web :8100" cmd /c ""%ROOT%scripts\_run_web.bat""
+call :wait_for http://127.0.0.1:8100/en "Website"
 
 echo.
 echo  ============================================================
 echo    All services launched in separate windows.
 echo.
-echo    Website      :  http://localhost:8101
-echo    GraphQL API  :  http://localhost:8100/graphql
-echo    API health   :  http://localhost:8100/health
+echo    Website      :  http://localhost:8100
+echo    GraphQL API  :  http://localhost:8101/graphql
+echo    API health   :  http://localhost:8101/health
 echo.
 echo    Run stop-services.bat to shut everything down.
 echo  ============================================================

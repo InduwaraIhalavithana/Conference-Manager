@@ -11,7 +11,7 @@ Rules:
 """
 
 import contextlib
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any
@@ -170,10 +170,11 @@ async def moderate(viewer: Viewer | None, question_id: str, status: QuestionStat
     return updated
 
 
-async def signals(conference_id: str, heartbeat: float = HEARTBEAT_SECONDS) -> AsyncIterator[dict[str, Any]]:
+async def signals(conference_id: str, heartbeat: float = HEARTBEAT_SECONDS) -> AsyncGenerator[dict[str, Any]]:
     """The public 'questions changed' stream of a published conference (pings while quiet). No content in it."""
-    async for event in live.listen(conference_id, heartbeat, topic="qa"):
-        yield event if event is not None else {"type": "ping"}
+    async with contextlib.aclosing(live.listen(conference_id, heartbeat, topic="qa")) as published:
+        async for event in published:
+            yield event if event is not None else {"type": "ping"}
 
 
 async def require_published(conference_id: str) -> None:

@@ -133,8 +133,8 @@ jobs:
     env:
       SECRET_KEY: ci-e2e-secret-key-that-is-long-enough-123
       EMAIL_DELIVERY: log
-      API_URL: http://127.0.0.1:8100
-      SITE_URL: http://localhost:8101
+      API_URL: http://127.0.0.1:8101
+      SITE_URL: http://localhost:8100
       # A throw-away organizer and admin in the throw-away CI database (scripts/e2e_account.py); not real accounts.
       E2E_ORGANIZER_EMAIL: e2e.organizer@example.com
       E2E_ORGANIZER_PASSWORD: ci-only-e2e-organizer-pass
@@ -170,8 +170,8 @@ jobs:
           uv sync --locked
           uv run python -m scripts.seed_spike
           uv run python -m scripts.e2e_account
-          nohup uv run uvicorn app.main:app --host 127.0.0.1 --port 8100 > /tmp/api.log 2>&1 &
-          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8100/health && exit 0; sleep 1; done
+          nohup uv run uvicorn app.main:app --host 127.0.0.1 --port 8101 > /tmp/api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8101/health && exit 0; sleep 1; done
           cat /tmp/api.log; exit 1
 
       - uses: actions/setup-node@v7
@@ -187,7 +187,7 @@ jobs:
           npx playwright install --with-deps chromium
           npm run build
           nohup npm start > /tmp/web.log 2>&1 &
-          for i in $(seq 1 30); do curl -sf http://localhost:8101/en > /dev/null && exit 0; sleep 1; done
+          for i in $(seq 1 30); do curl -sf http://localhost:8100/en > /dev/null && exit 0; sleep 1; done
           cat /tmp/web.log; exit 1
 
       - name: Playwright

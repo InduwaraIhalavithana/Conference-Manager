@@ -1,7 +1,8 @@
 """Live check-in numbers for the conference's owner (check-in desk, attendees page): the current counts first,
 then one event per check-in or undo, with a heartbeat while nothing happens."""
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
+from contextlib import aclosing
 from typing import Any
 
 from app.repositories import live
@@ -23,7 +24,18 @@ async def snapshot(viewer: Viewer | None, conference_id: str) -> dict[str, Any]:
     }
 
 
-async def events(conference_id: str, heartbeat: float = HEARTBEAT_SECONDS) -> AsyncIterator[dict[str, Any]]:
+async def start() -> None:
+    """Opens the process's one live-update subscription (the API calls this at startup)."""
+    await live.start()
+
+
+async def stop() -> None:
+    await live.stop()
+
+
+async def events(conference_id: str, heartbeat: float = HEARTBEAT_SECONDS) -> AsyncGenerator[dict[str, Any]]:
     """Every published event for the conference, and {"type": "ping"} after `heartbeat` quiet seconds."""
-    async for event in live.listen(conference_id, heartbeat):
-        yield event if event is not None else {"type": "ping"}
+    # aclosing: closing this stream unregisters its listener at once, not whenever it is garbage collected.
+    async with aclosing(live.listen(conference_id, heartbeat)) as published:
+        async for event in published:
+            yield event if event is not None else {"type": "ping"}

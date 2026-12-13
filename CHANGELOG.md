@@ -5,6 +5,24 @@ reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 
 ## v3 (in progress)
 
+### Live pages and sign-in limits (2026-12-13)
+- Many open live pages no longer stop sign-in: each API process now listens to Redis once for all of them.
+- A made-up `X-Forwarded-For` header no longer gets its own sign-in limit; the website replaces it with the
+  visitor's real address (`web/client-address.cjs`).
+
+### Larger top bar (2026-12-13)
+- The top bar is taller, with a larger logo, name and links, in line with the other projects.
+
+### Check-in desk (2026-12-13)
+- A scan saved offline now stays on the device until the server has decided about the ticket; being signed out or
+  sending too many at once no longer deletes it. Refused scans stay listed until dismissed.
+- A desk opened from anywhere in the site can be reloaded offline and keeps taking scans.
+- The live numbers come back after the sign-in is renewed, and the typed code box has its full width on phones.
+
+### Local ports swapped (2026-12-13)
+- Website 8100, API 8101 (they were the other way round). Sync waiting offline scans before updating: the browser
+  keeps them under the old address.
+
 ### Faster local start
 - `start-services.bat` now runs a production build of the website, so pages open quickly. Use `npm run dev` for
   live reload while editing. The Next.js developer button is hidden.

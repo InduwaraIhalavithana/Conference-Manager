@@ -43,14 +43,14 @@ export function NavLinksFallback() {
 function NavLinksFor({ pathname }: { pathname: string | null }) {
   const t = useTranslations();
   return (
-    <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+    <nav aria-label="Main" className="hidden items-center lg:flex xl:gap-1">
       {NAV.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-current={pathname && isActive(pathname, item.href) ? "page" : undefined}
           className={cn(
-            "rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
+            "rounded-lg px-2.5 py-2 text-sm font-medium text-muted-foreground xl:px-3.5 xl:text-base transition-colors hover:bg-accent hover:text-foreground",
             pathname && isActive(pathname, item.href) && "bg-accent text-accent-foreground",
           )}
         >

@@ -21,8 +21,8 @@ class Settings(BaseSettings):
     # Prefix for every Redis key, so tests (and several apps on one Redis) never collide.
     redis_prefix: str = "cm3"
 
-    frontend_url: str = "http://localhost:8101"
-    cors_origins: list[str] = ["http://localhost:8101"]
+    frontend_url: str = "http://localhost:8100"
+    cors_origins: list[str] = ["http://localhost:8100"]
     cookie_secure: bool = False
 
     access_token_minutes: int = 15

@@ -16,7 +16,7 @@ from app.api.rest.routes import router as rest_router
 from app.core.logging import configure_logging, get_logger
 from app.core.settings import get_settings
 from app.db import mongo, queue, redis
-from app.services import email, uploads
+from app.services import email, live, uploads
 from app.services.admin_seed import ensure_admin
 
 settings = get_settings()
@@ -38,9 +38,11 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     await mongo.connect(settings.mongo_url, settings.mongo_db)
     await redis.connect(settings.redis_url, settings.redis_prefix)
     await queue.connect(settings.redis_url, settings.redis_prefix)
+    await live.start()
     await ensure_admin(settings)
     log.info("api started", environment=settings.environment, mongo_db=settings.mongo_db)
     yield
+    await live.stop()
     await queue.disconnect()
     await redis.disconnect()
     await mongo.disconnect()

@@ -104,7 +104,7 @@ flowchart LR
 Needs Docker, [uv](https://docs.astral.sh/uv/) (Python 3.13) and Node 22.
 
 **On Windows:** install uv once from PowerShell (`powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`), run `setup.bat` once (then set `SECRET_KEY` and `ADMIN_INITIAL_PASSWORD` in `api\.env`), then
-`start-services.bat` starts everything in separate windows and `stop-services.bat` stops it
+`start-services.bat` builds the website, starts everything in separate windows and `stop-services.bat` stops it
 (`stop-services.bat /keepdb` leaves MongoDB and Redis running). By hand:
 
 ```bash
@@ -119,7 +119,7 @@ uv run arq app.worker.WorkerSettings                     # worker, in a second t
 
 cd ../web
 npm install
-npm run dev                                              # http://localhost:8101
+npm run dev                                              # http://localhost:8101, with live reload
 ```
 
 Emails go to the API log unless Gmail credentials are set (`api/.env`); demo and example addresses are never

@@ -58,7 +58,12 @@ const notStarted = cache(async () => (await homeData()).conferences.edges.map((e
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = (await getLocale()) as Locale;
-  return { alternates: alternates(locale, "/") };
+  const t = await getTranslations();
+  return {
+    // The tab reads like the headline, after the site name.
+    title: { absolute: `ConferenceHub · ${t("home_title_1")} ${t("home_title_2")}` },
+    alternates: alternates(locale, "/"),
+  };
 }
 
 export default async function HomePage() {

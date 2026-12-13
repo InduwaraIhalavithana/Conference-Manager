@@ -5,6 +5,10 @@ reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 
 ## v3 (in progress)
 
+### Faster local start
+- `start-services.bat` now runs a production build of the website, so pages open quickly. Use `npm run dev` for
+  live reload while editing. The Next.js developer button is hidden.
+
 ### Local ports (2026-12-12)
 - Website 8101, API 8100, MongoDB 8102, Redis 8103, so all local projects can run side by side.
 

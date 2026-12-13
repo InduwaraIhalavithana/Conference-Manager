@@ -7,6 +7,8 @@ reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 
 ### Live pages and sign-in limits (2026-12-13)
 - Many open live pages no longer stop sign-in: each API process now listens to Redis once for all of them.
+- A made-up `X-Forwarded-For` header no longer gets its own sign-in limit; the website replaces it with the
+  visitor's real address (`web/client-address.cjs`).
 
 ### Larger top bar (2026-12-13)
 - The top bar is taller, with a larger logo, name and links, in line with the other projects.

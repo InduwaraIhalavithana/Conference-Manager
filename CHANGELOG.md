@@ -5,6 +5,9 @@ reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 
 ## v3 (in progress)
 
+### Larger top bar (2026-12-13)
+- The top bar is taller, with a larger logo, name and links, in line with the other projects.
+
 ### Check-in desk (2026-12-13)
 - A scan saved offline now stays on the device until the server has decided about the ticket; being signed out or
   sending too many at once no longer deletes it. Refused scans stay listed until dismissed.

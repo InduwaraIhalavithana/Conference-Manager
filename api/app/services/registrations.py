@@ -245,10 +245,10 @@ async def confirm(ip: str, ticket_code: str, code: str) -> Registration:
     if registration.is_confirmed:
         return registration
     assert registration.id is not None
-    result = codes.check(_secret(), CONFIRM_PURPOSE, str(registration.id), registration.confirm, code)
+    claimed = await repo.claim_code_attempt(registration.id, codes.MAX_ATTEMPTS)
+    result = codes.judge(_secret(), CONFIRM_PURPOSE, str(registration.id), registration.confirm, claimed, code)
     if not result.ok:
         assert result.stored is not None
-        await repo.set_fields(registration.id, {"confirm": result.stored.model_dump()})
         raise codes.wrong_code_error(result.stored)
 
     now = utcnow()

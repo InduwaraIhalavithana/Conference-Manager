@@ -6,6 +6,7 @@ import time
 import uuid
 
 import structlog
+from starlette.requests import ClientDisconnect
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.logging import get_logger
@@ -39,6 +40,9 @@ class RequestContextMiddleware:
 
         try:
             await self.app(scope, receive, send_with_id)
+        except ClientDisconnect:
+            # The visitor hung up while still sending: nobody is left to answer, and nothing on the server broke.
+            status = 499
         finally:
             if scope["path"] != "/metrics":
                 await system.record_request(status)

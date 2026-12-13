@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import type { AttendeesQuery as Result, RegistrationStatus } from "@/graphql/generated/graphql";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { downloadFile } from "@/lib/download";
 import { errorMessage } from "@/lib/errors";
 import { formatDate, formatNumber, formatTime, localized } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -125,10 +126,10 @@ export function AttendeesPage({ id }: { id: string }) {
                 </Link>
               </Button>
             )}
-            <Button asChild variant="outline" className="rounded-xl">
-              <a href={`/api/conferences/${id}/attendees.csv`} download>
-                <Download className="size-4" aria-hidden /> {t("export_csv")}
-              </a>
+            <Button variant="outline" className="rounded-xl" onClick={async () => {
+              if (!(await downloadFile(`/api/conferences/${id}/attendees.csv`, "attendees.csv"))) toast.error(t("err_generic"));
+            }}>
+              <Download className="size-4" aria-hidden /> {t("export_csv")}
             </Button>
             <Button
               className="rounded-xl"

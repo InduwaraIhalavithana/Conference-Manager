@@ -1,6 +1,6 @@
 "use client";
 
-import { csrfToken } from "@/lib/graphql/client";
+import { csrfToken, fetchSignedIn } from "@/lib/graphql/client";
 
 export type ImageKind = "cover" | "speaker" | "avatar";
 
@@ -16,11 +16,10 @@ export async function uploadImage(kind: ImageKind, file: File): Promise<UploadRe
   if (file.size > UPLOAD_MAX_MB[kind] * 1024 * 1024) return { error: "size" };
   const body = new FormData();
   body.append("file", file);
-  const res = await fetch(`/api/upload?kind=${kind}`, {
+  const res = await fetchSignedIn(`/api/upload?kind=${kind}`, {
     method: "POST",
     body,
     headers: { "X-CSRF-Token": await csrfToken() },
-    credentials: "same-origin",
   });
   const json = (await res.json().catch(() => ({}))) as { url?: string; code?: string };
   return json.url ? { url: json.url } : { error: json.code ?? "server" };

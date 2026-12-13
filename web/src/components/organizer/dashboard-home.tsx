@@ -206,7 +206,7 @@ export function DashboardHome() {
         <h2 id="quick-h" className="mb-3 text-lg font-bold">
           {t("quick_actions")}
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {quick.map((q) => (
             <Link key={q.label} href={q.href} className="group flex items-center gap-3 rounded-2xl border bg-card p-4 transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg">
               <span className="inline-flex size-10 items-center justify-center rounded-xl bg-primary/12 text-primary">

@@ -164,7 +164,7 @@ export function ImagePicker({
       <div
         className={cn(
           "relative flex items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed bg-muted/40",
-          shape === "wide" ? "aspect-[16/7] w-full" : "size-28",
+          shape === "wide" ? "aspect-[16/7] w-full max-w-2xl" : "size-28",
         )}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {

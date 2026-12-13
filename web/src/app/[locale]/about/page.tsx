@@ -43,10 +43,10 @@ export default async function AboutPage() {
   return (
     <>
       <section className="relative overflow-hidden border-b bg-hero">
-        <div className="mx-auto grid max-w-page items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-20">
+        <div className="mx-auto grid max-w-page grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:py-20">
           <div className="animate-lift">
             <p className="text-sm font-bold uppercase tracking-widest text-primary">{t("nav_about")}</p>
-            <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">{t("about_title")}</h1>
+            <h1 className="mt-2 break-words text-4xl font-extrabold tracking-tight max-sm:[&:lang(ta)]:text-2xl sm:text-5xl">{t("about_title")}</h1>
             <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{t("about_lead")}</p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Button asChild size="lg" className="rounded-xl">
@@ -79,7 +79,7 @@ export default async function AboutPage() {
 
       <Section>
         <h2 className="mb-8 text-3xl font-extrabold tracking-tight">{t("about_roles_title")}</h2>
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-5 lg:grid-cols-3">
           {roles.map((r) => (
             <article key={r.title} className="group rounded-3xl border bg-card p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
               <span className={`inline-flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br ${r.tone} text-white shadow-lg`}>

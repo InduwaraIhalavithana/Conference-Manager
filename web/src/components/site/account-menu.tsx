@@ -2,7 +2,8 @@
 
 import { Bell, CheckCheck, LayoutDashboard, LogIn, LogOut, Settings, ShieldCheck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "urql";
 
 import { LogoutMutation, MarkReadMutation, MeQuery, NotificationsQuery, UnreadQuery } from "@/components/organizer/queries";
@@ -17,10 +18,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { unsentCount } from "@/lib/checkin-queue";
 import { formatDate, formatTime } from "@/lib/format";
 import { notificationText } from "@/lib/notifications";
 import { sessionChanged, useWho } from "@/lib/session";
 import { cn } from "@/lib/utils";
+
+// Loaded only when needed: this menu is part of every page.
+const ConfirmDialog = dynamic(() => import("@/components/organizer/editor-bits").then((m) => m.ConfirmDialog));
 
 /** "Sign in" for visitors; the notification bell and account menu for organizers and admins. */
 export function AccountMenu() {
@@ -71,6 +76,15 @@ function AccountDropdown({ area }: { area: "dashboard" | "admin" }) {
   const name = me?.__typename === "Organizer" ? `${me.firstName} ${me.lastName}` : me?.__typename === "Admin" ? me.username : "";
   const avatar = me?.__typename === "Organizer" ? me.avatarUrl : null;
 
+  const [unsent, setUnsent] = useState(0);
+
+  /** Waiting check-in scans stay on the device either way; say so before leaving, so they are not forgotten. */
+  async function askSignOut() {
+    const waiting = area === "dashboard" ? await unsentCount().catch(() => 0) : 0;
+    if (waiting) setUnsent(waiting);
+    else await signOut();
+  }
+
   async function signOut() {
     await logout({});
     sessionChanged();
@@ -79,6 +93,7 @@ function AccountDropdown({ area }: { area: "dashboard" | "admin" }) {
   }
 
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="rounded-full" data-tour="nav-account" aria-label={t("open_menu_account")}>
@@ -107,11 +122,22 @@ function AccountDropdown({ area }: { area: "dashboard" | "admin" }) {
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={signOut}>
+        <DropdownMenuItem onSelect={() => void askSignOut()}>
           <LogOut className="size-4" aria-hidden /> {t("logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    {unsent > 0 && (
+      <ConfirmDialog
+        open
+        onOpenChange={(open) => !open && setUnsent(0)}
+        title={t("signout_unsent_title")}
+        body={t("signout_unsent_body", { count: unsent })}
+        confirmLabel={t("logout")}
+        onConfirm={signOut}
+      />
+    )}
+    </>
   );
 }
 

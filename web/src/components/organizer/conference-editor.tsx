@@ -104,7 +104,7 @@ export function ConferenceEditor({ id }: { id: string }) {
         </p>
       )}
 
-      <div className="flex gap-1 overflow-x-auto rounded-xl bg-muted p-1" role="tablist" aria-label={t("edit_conference")} data-tour="ed-tabs">
+      <div className="flex flex-wrap gap-1 rounded-xl bg-muted p-1" role="tablist" aria-label={t("edit_conference")} data-tour="ed-tabs">
         {tabs.map((item) => (
           <button
             key={item.key}
@@ -148,6 +148,8 @@ function PublishPanel({ conference: c, reload }: { conference: EditorConferenceF
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState(false);
   const title = localized(c.title, locale);
+  // The API refuses to send a conference back to draft once anyone holds a seat or a waitlist place.
+  const hasPeople = c.counters.registered + c.counters.waitlisted > 0;
 
   async function run<T extends { __typename: string } | undefined>(action: () => Promise<T>, done: string) {
     setBusy(true);
@@ -189,7 +191,7 @@ function PublishPanel({ conference: c, reload }: { conference: EditorConferenceF
           <>
             <p className="text-sm text-muted-foreground">{t("published_hint")}</p>
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" className="rounded-xl" disabled={busy} onClick={() => run(async () => (await unpublish({ id: c.id })).data?.unpublishConference, t("unpublished_done"))}>
+              <Button variant="outline" className="rounded-xl" disabled={busy || hasPeople} aria-describedby={hasPeople ? "unpublish-blocked" : undefined} onClick={() => run(async () => (await unpublish({ id: c.id })).data?.unpublishConference, t("unpublished_done"))}>
                 <Undo2 className="size-4" aria-hidden /> {t("unpublish")}
               </Button>
               {!c.ended && (
@@ -198,6 +200,7 @@ function PublishPanel({ conference: c, reload }: { conference: EditorConferenceF
                 </Button>
               )}
             </div>
+            {hasPeople && <p id="unpublish-blocked" className="text-sm text-muted-foreground">{t("unpublish_blocked")}</p>}
           </>
         ) : (
           <p className="text-sm text-muted-foreground">{t("conference_cancelled_banner")}</p>

@@ -140,12 +140,16 @@ async def starting_between(start: datetime, end: datetime) -> list[Conference]:
 
 async def ended_between(start: datetime, end: datetime) -> list[Conference]:
     """Published conferences that ended in [start, end): the after-the-event feedback email goes to these."""
-    return await Conference.find({"status": "published", "ends_at": {"$gte": start, "$lt": end}}).to_list()
+    return await Conference.find(
+        {"status": "published", "hidden": {"$ne": True}, "ends_at": {"$gte": start, "$lt": end}}
+    ).to_list()
 
 
 async def starting_in(after: datetime, until: datetime) -> list[Conference]:
     """Published conferences whose start time is in (after, until]."""
-    return await Conference.find({"status": "published", "starts_at": {"$gt": after, "$lte": until}}).to_list()
+    return await Conference.find(
+        {"status": "published", "hidden": {"$ne": True}, "starts_at": {"$gt": after, "$lte": until}}
+    ).to_list()
 
 
 async def happening_at(now: datetime, limit: int) -> list[Conference]:

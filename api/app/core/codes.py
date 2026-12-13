@@ -77,6 +77,19 @@ def check(secret: str, purpose: str, owner_id: str, stored: EmailCode | None, en
     return CodeCheck(ok=False, stored=stored.model_copy(update={"attempts": stored.attempts + 1}))
 
 
+def judge(
+    secret: str, purpose: str, owner_id: str, read: EmailCode | None, claimed: EmailCode | None, entered: str
+) -> CodeCheck:
+    """``check`` for requests that may arrive together. ``read`` is the code as it was loaded; ``claimed`` is the
+    same code after the database counted this try in one atomic step, or None when there was no try left."""
+    if claimed is None:
+        if read is not None:
+            raise DomainError(ErrorCode.CODE_LOCKED, "Too many wrong codes: ask for a new one")
+        return check(secret, purpose, owner_id, None, entered)
+    before = claimed.model_copy(update={"attempts": claimed.attempts - 1})
+    return check(secret, purpose, owner_id, before, entered)
+
+
 def wrong_code_error(stored: EmailCode) -> DomainError:
     if stored.attempts >= MAX_ATTEMPTS:
         return DomainError(ErrorCode.CODE_LOCKED, "Too many wrong codes: ask for a new one")

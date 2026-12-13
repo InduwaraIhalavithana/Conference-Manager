@@ -13,7 +13,7 @@ import { graphql } from "@/graphql/generated";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { CATEGORIES } from "@/lib/categories";
-import { formatDate, formatRange, formatTime, localized } from "@/lib/format";
+import { formatDate, formatRange, formatTime, joinPlace, localized } from "@/lib/format";
 import { query } from "@/lib/graphql/server";
 
 const TicketPageQuery = graphql(`
@@ -82,7 +82,7 @@ async function TicketView({ params }: { params: PageProps<"/[locale]/ticket/[cod
   const c = ticket.conference;
   if (!c) notFound();
   const title = localized(c.title, locale);
-  const place = [c.venue.name, c.venue.address, c.venue.city].filter(Boolean).join(", ");
+  const place = joinPlace([c.venue.name, c.venue.address, c.venue.city]);
   const gone = ticket.status === "CANCELLED" || ticket.status === "RELEASED";
   const waiting = ticket.status === "WAITLISTED";
   const pending = !ticket.confirmed && !gone;
@@ -96,9 +96,9 @@ async function TicketView({ params }: { params: PageProps<"/[locale]/ticket/[cod
   const chip = gone
     ? { icon: XCircle, text: ticket.status === "RELEASED" ? t("ticket_released") : t("ticket_cancelled"), tone: "bg-destructive text-white" }
     : pending
-      ? { icon: Mail, text: t("ticket_unconfirmed"), tone: "bg-warning text-black" }
+      ? { icon: Mail, text: t("ticket_unconfirmed"), tone: "bg-warning text-white dark:text-black" }
       : waiting
-        ? { icon: Hourglass, text: t("ticket_waitlisted", { position: ticket.waitlistPosition ?? 1 }), tone: "bg-warning text-black" }
+        ? { icon: Hourglass, text: t("ticket_waitlisted", { position: ticket.waitlistPosition ?? 1 }), tone: "bg-warning text-white dark:text-black" }
         : ticket.checkedInAt
           ? { icon: CircleCheck, text: t("ticket_checked_in"), tone: "bg-success text-white" }
           : { icon: TicketIcon, text: t("ticket_confirmed"), tone: "bg-primary text-primary-foreground" };

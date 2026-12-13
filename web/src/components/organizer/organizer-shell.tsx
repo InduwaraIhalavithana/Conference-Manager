@@ -24,6 +24,8 @@ export function useOrganizer(): OrganizerMe {
 }
 
 const DESK = /^\/dashboard\/conferences\/[^/]+\/check-in$/;
+// The desk that is open. Kept outside the component: a sign-in that ends rebuilds everything under the provider.
+let openDesk: string | null = null;
 
 const NAV = [
   { href: "/dashboard", key: "nav_my_dashboard", icon: LayoutDashboard, exact: true },
@@ -51,7 +53,17 @@ export function OrganizerShell({ children }: { children: ReactNode }) {
   const unreachable = !data && Boolean(error?.networkError);
   // With no connection the account cannot be checked, but the check-in desk still has to open and take scans.
   // It holds no account data of its own, and the API checks every scan when it is sent.
-  const offlineDesk = unreachable && who === "organizer" && DESK.test(pathname);
+  const isDesk = DESK.test(pathname);
+  const offlineDesk = unreachable && who === "organizer" && isDesk;
+  // An open desk stays open even if the sign-in ends (or the connection returns to find it ended): the desk says so
+  // itself and keeps taking scans, instead of jumping to the sign-in page in the middle of a queue.
+  const keepDesk = isDesk && me?.__typename !== "Admin" && (offlineDesk || openDesk === pathname);
+  const shown = offlineDesk || (isDesk && me?.__typename === "Organizer");
+
+  useEffect(() => {
+    if (!isDesk) openDesk = null;
+    else if (shown) openDesk = pathname;
+  }, [isDesk, shown, pathname]);
 
   useEffect(() => {
     if (!unreachable) return;
@@ -65,13 +77,13 @@ export function OrganizerShell({ children }: { children: ReactNode }) {
   }, [unreachable, askAgain]);
 
   useEffect(() => {
-    if (fetching || data === undefined) return;
+    if (fetching || data === undefined || keepDesk) return;
     if (!me) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
     else if (me.__typename === "Admin") router.replace("/admin");
-  }, [me, data, fetching, pathname, router]);
+  }, [me, data, fetching, keepDesk, pathname, router]);
 
   const organizer = me?.__typename === "Organizer" ? me : null;
-  if (!organizer && !offlineDesk) {
+  if (!organizer && !keepDesk) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center" role="status">
         <Loader2 className="size-8 animate-spin text-primary" aria-label={t("loading")} />

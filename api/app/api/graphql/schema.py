@@ -3,8 +3,10 @@
 from collections.abc import Callable
 
 import strawberry
+from graphql import GraphQLError
 from strawberry.extensions import (
     DisableIntrospection,
+    MaskErrors,
     MaxAliasesLimiter,
     MaxTokensLimiter,
     QueryDepthLimiter,
@@ -52,6 +54,12 @@ class Mutation(
     pass
 
 
+def _is_internal(error: GraphQLError) -> bool:
+    """An unexpected exception from our code or a database, whose text is not for the public. Mistakes in the
+    request (and the CSRF refusal) are GraphQL errors and stay readable. The full error is still logged."""
+    return error.original_error is not None and not isinstance(error.original_error, GraphQLError)
+
+
 def build_schema(production: bool) -> strawberry.Schema:
     # Factories, so each request gets fresh extension instances.
     extensions: list[Callable[[], SchemaExtension] | type[SchemaExtension]] = [
@@ -59,6 +67,9 @@ def build_schema(production: bool) -> strawberry.Schema:
         lambda: QueryDepthLimiter(max_depth=10),
         lambda: MaxTokensLimiter(max_token_count=2000),
         lambda: MaxAliasesLimiter(max_alias_count=15),
+        lambda: MaskErrors(
+            should_mask_error=_is_internal, error_message="Something went wrong on our side. Try again."
+        ),
     ]
     if production:
         extensions.append(DisableIntrospection)

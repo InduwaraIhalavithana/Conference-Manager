@@ -80,7 +80,9 @@ function Spotlight({ steps, onClose }: { steps: Step[]; onClose: () => void }) {
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    visibleTarget(step.target)?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    const target = visibleTarget(step.target);
+    // Something taller than the screen is shown from its top; centred, its beginning would be scrolled away.
+    target?.scrollIntoView({ block: target.offsetHeight > window.innerHeight ? "start" : "center", behavior: reduce ? "auto" : "smooth" });
     const timers = [0, 150, 350, 700].map((ms) => window.setTimeout(measure, ms));
     card.current?.focus();
     return () => timers.forEach(clearTimeout);

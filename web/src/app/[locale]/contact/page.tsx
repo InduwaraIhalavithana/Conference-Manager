@@ -38,7 +38,7 @@ export default async function ContactPage() {
       <section className="border-b bg-hero">
         <div className="mx-auto max-w-page animate-lift px-4 py-14 sm:px-6">
           <p className="text-sm font-bold uppercase tracking-widest text-primary">{t("nav_contact")}</p>
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">{t("contact_title")}</h1>
+          <h1 className="mt-2 break-words text-4xl font-extrabold tracking-tight max-sm:[&:lang(ta)]:text-2xl sm:text-5xl">{t("contact_title")}</h1>
           <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{t("contact_lead")}</p>
         </div>
       </section>

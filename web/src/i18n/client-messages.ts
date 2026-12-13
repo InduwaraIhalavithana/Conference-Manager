@@ -9,7 +9,7 @@ export const CLIENT_PREFIXES = [
   "field_", "note_", "notifications", "pw_", "upload_", "stat_", "status_", "check_", "qa_", "dash_",
   "sign_out_", "admin_home_", "no_upcoming_",
   // The conference editor and attendees page (Phase 5b).
-  "add_", "delete_", "edit_", "remove_", "reminders_", "conf_", "pub_problem_", "speakers_", "track", "cancel_",
+  "add_", "delete_", "edit_", "remove_", "reminders_", "conf_", "pub_problem_", "pub_keep_", "signout_unsent_", "speakers_", "track", "cancel_",
   "publish", "pin_", "no_conferences_yet", "duplicate", "unpublish", "attendee",
   // The check-in desk and analytics (Phase 5c).
   "ci_", "an_", "analytics_", "avg_fill",

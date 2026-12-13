@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const CARD =
-  "group flex gap-4 rounded-3xl border bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg";
+  "group flex gap-4 rounded-3xl border bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg xl:max-2xl:gap-3 xl:max-2xl:p-4";
 
 export default async function SupportPage() {
   const t = await getTranslations();

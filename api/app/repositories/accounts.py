@@ -3,8 +3,10 @@
 from datetime import datetime
 
 from beanie import PydanticObjectId
+from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
+from app.core.codes import EmailCode
 from app.models import Admin, Organizer
 from app.models.common import utcnow
 
@@ -40,6 +42,17 @@ async def insert_organizer(organizer: Organizer) -> Organizer:
     except DuplicateKeyError as err:
         raise EmailTakenError(organizer.email) from err
     return organizer
+
+
+async def claim_code_attempt(organizer_id: PydanticObjectId, limit: int) -> EmailCode | None:
+    """Count one try against the sign-up code before it is compared, in one atomic step, so tries sent together
+    cannot get past the limit. None when there is no try left (or no code)."""
+    found = await Organizer.get_pymongo_collection().find_one_and_update(
+        {"_id": organizer_id, "verify.attempts": {"$lt": limit}},
+        {"$inc": {"verify.attempts": 1}},
+        return_document=ReturnDocument.AFTER,
+    )
+    return EmailCode.model_validate(found["verify"]) if found else None
 
 
 async def save_organizer(organizer: Organizer) -> None:

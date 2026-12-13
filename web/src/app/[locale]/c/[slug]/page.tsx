@@ -12,7 +12,7 @@ import { RegisterPanel } from "@/components/conference/register-panel";
 import { graphql } from "@/graphql/generated";
 import type { Locale } from "@/i18n/routing";
 import { CATEGORIES } from "@/lib/categories";
-import { formatDate, formatRange, formatTime, localized } from "@/lib/format";
+import { formatDate, formatRange, formatTime, joinPlace, localized } from "@/lib/format";
 import { query } from "@/lib/graphql/server";
 import { alternates } from "@/lib/seo";
 
@@ -109,7 +109,7 @@ async function ConferenceView({ params }: { params: PageProps<"/[locale]/c/[slug
   const cancelled = c.status === "CANCELLED";
   const ended = c.ended;
   const location = c.venue.location;
-  const place = [c.venue.name, c.venue.address, c.venue.city].filter(Boolean).join(", ");
+  const place = joinPlace([c.venue.name, c.venue.address, c.venue.city]);
 
   return (
     <article>

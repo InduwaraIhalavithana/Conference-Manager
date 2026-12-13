@@ -100,6 +100,8 @@ test.describe("admin area", () => {
     const organizer = await newPage(browser);
     await signInOrganizer(organizer, "/en/dashboard/help");
     await expect(organizer.getByRole("heading", { level: 1, name: "Help" })).toBeVisible();
+    // After a client-side sign-in the title can arrive a moment after the heading (axe then sees none).
+    await expect(organizer).toHaveTitle("Help · ConferenceHub");
     expect(await seriousAxeIssues(organizer)).toEqual([]);
     await organizer.getByRole("textbox", { name: "Subject" }).fill(subject);
     await organizer.getByRole("textbox", { name: "Message" }).fill("Please let us import speakers from a spreadsheet.");

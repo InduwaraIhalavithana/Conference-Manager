@@ -106,7 +106,7 @@ function OverviewView({ overview }: { overview: { byDay: { day: string; register
         <Tile label={t("stat_registered")} value={formatNumber(registered, locale)} icon={CheckCircle2} tone="from-emerald-500 to-teal-600" />
         <Tile label={t("stat_checked_in")} value={formatNumber(checkedIn, locale)} sub={pct(checkedIn, registered)} icon={ScanLine} tone="from-amber-500 to-orange-600" />
       </dl>
-      <ChartCard title={t("an_last_30")} empty={days.length === 0}>
+      <ChartCard title={t("an_last_30")} empty={days.every((d) => d.registered === 0)}>
         <ResponsiveContainer>
           <BarChart data={days}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />

@@ -41,6 +41,12 @@ export async function pending(conferenceId: string): Promise<QueuedScan[]> {
   return all.filter((s) => s.conferenceId === conferenceId).sort((a, b) => (a.id ?? 0) - (b.id ?? 0));
 }
 
+/** Scans on this device the server has not decided about yet, for every conference. */
+export async function unsentCount(): Promise<number> {
+  const all = await run<QueuedScan[]>("readonly", (store) => store.getAll() as IDBRequest<QueuedScan[]>);
+  return all.filter((s) => !s.rejected).length;
+}
+
 export async function update(scan: QueuedScan): Promise<void> {
   await run("readwrite", (store) => store.put(scan));
 }

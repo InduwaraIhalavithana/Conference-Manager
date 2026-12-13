@@ -185,7 +185,7 @@ export function LanguageSwitcherFallback() {
 
 export function MobileMenuFallback() {
   return (
-    <Button variant="ghost" size="icon" className="lg:hidden" disabled>
+    <Button variant="ghost" size="icon" className="lg:hidden" disabled aria-hidden>
       <Menu className="size-5" aria-hidden />
     </Button>
   );

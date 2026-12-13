@@ -14,6 +14,7 @@ from beanie import PydanticObjectId, SortDirection
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
+from app.core.codes import EmailCode
 from app.models import CheckInEvent, Conference, Registration
 from app.models.common import utcnow
 from app.models.registration import CheckInMeta, RegistrationStatus
@@ -66,6 +67,17 @@ async def insert(registration: Registration, session: Session | None = None) -> 
     except DuplicateKeyError as err:
         raise AlreadyRegisteredError(registration.email) from err
     return registration
+
+
+async def claim_code_attempt(registration_id: PydanticObjectId, limit: int) -> EmailCode | None:
+    """Count one try against the confirmation code before it is compared, in one atomic step, so tries sent
+    together cannot get past the limit. None when there is no try left (or no code)."""
+    found = await Registration.get_pymongo_collection().find_one_and_update(
+        {"_id": registration_id, "confirm.attempts": {"$lt": limit}},
+        {"$inc": {"confirm.attempts": 1}},
+        return_document=ReturnDocument.AFTER,
+    )
+    return EmailCode.model_validate(found["confirm"]) if found else None
 
 
 async def set_fields(

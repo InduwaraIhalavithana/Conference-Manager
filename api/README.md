@@ -10,7 +10,7 @@ cp .env.example .env                                  # then set SECRET_KEY and 
 uv sync
 uv run python -m scripts.seed_spike                   # a dozen sample conferences (what CI tests against)
 uv run python -m scripts.seed_demo --yes --password "<choose>"   # or the full demo data set (see below)
-uv run uvicorn app.main:app --port 8101 --reload      # GraphiQL at http://localhost:8101/graphql
+uv run uvicorn app.main:app --port 8101 --timeout-keep-alive 65 --reload      # GraphiQL at http://localhost:8101/graphql
 ```
 
 Checks (the same ones CI runs):

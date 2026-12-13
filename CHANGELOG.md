@@ -11,6 +11,10 @@ reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 - A desk opened from anywhere in the site can be reloaded offline and keeps taking scans.
 - The live numbers come back after the sign-in is renewed, and the typed code box has its full width on phones.
 
+### Local ports swapped (2026-12-13)
+- Website 8100, API 8101 (they were the other way round). Sync waiting offline scans before updating: the browser
+  keeps them under the old address.
+
 ### Faster local start
 - `start-services.bat` now runs a production build of the website, so pages open quickly. Use `npm run dev` for
   live reload while editing. The Next.js developer button is hidden.

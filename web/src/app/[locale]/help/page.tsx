@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const CARD =
-  "group flex gap-4 rounded-3xl border bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg xl:max-2xl:gap-3 xl:max-2xl:p-4";
+  "group flex gap-4 rounded-3xl border bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg";
 
 export default async function SupportPage() {
   const t = await getTranslations();
@@ -43,7 +43,8 @@ export default async function SupportPage() {
         </div>
       </section>
       <div className="mx-auto max-w-page space-y-10 px-4 py-12 sm:px-6">
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {/* Tamil words are long: four cards in a row only fit them on very wide screens. */}
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4 xl:max-2xl:[&:lang(ta)]:grid-cols-2">
           {cards.map((c, i) => (
             <a key={c.href} href={c.href} className={`${CARD} animate-rise`} style={{ animationDelay: `${i * 60}ms` }}>
               <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/12 text-primary transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">

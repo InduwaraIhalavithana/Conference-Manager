@@ -41,14 +41,20 @@ MAX_PAGE = 50
 MAX_TRACKS = 12
 MAX_SPEAKERS = 200
 MAX_SESSIONS = 400
+MAX_HORIZON = timedelta(days=5 * 365)  # the furthest ahead a conference or session may be dated
 
 
 # ── Inputs ───────────────────────────────────────────────────────────────────────────────────────────
 
 
+def strip_controls(text: str) -> str:
+    """Drop control characters (a NUL byte, escape codes) but keep line breaks and tabs."""
+    return "".join(c for c in text if c in "\n\t" or unicodedata.category(c) != "Cc")
+
+
 def _clean(value: object) -> object:
     if isinstance(value, str):
-        value = value.strip()
+        value = strip_controls(value).strip()
         return value or None
     return value
 
@@ -65,7 +71,10 @@ HttpUrl = Annotated[str | None, AfterValidator(_http_url)]
 def _utc_with_offset(value: datetime) -> datetime:
     if value.tzinfo is None:
         raise ValueError("include a time zone offset, e.g. 2027-02-12T09:00:00+05:30")
-    return value.astimezone(UTC)
+    value = value.astimezone(UTC)
+    if value > datetime.now(UTC) + MAX_HORIZON:
+        raise ValueError("the date is too far ahead (at most 5 years from today)")
+    return value
 
 
 def _texts(max_length: int, required: bool) -> type[BaseModel]:
@@ -129,7 +138,7 @@ class ConferenceInput(BaseModel):
         if isinstance(value, list):
             seen: list[str] = []
             for tag in value:
-                text = str(tag).strip().lower()
+                text = strip_controls(str(tag)).strip().lower()
                 if text and text not in seen:
                     seen.append(text)
             return seen

@@ -175,3 +175,14 @@ async def mark_reminders_sent(conference_id: PydanticObjectId, at: datetime) -> 
 async def file_still_used(url: str) -> bool:
     """Whether any conference still points at this uploaded file (cover or speaker photo)."""
     return await Conference.find_one({"$or": [{"cover_url": url}, {"speakers.photo_url": url}]}) is not None
+
+
+async def used_file_urls() -> set[str]:
+    """Every uploaded file some conference points at (cover or speaker photo), in one pass over the collection."""
+    cursor = Conference.get_pymongo_collection().find({}, {"cover_url": 1, "speakers.photo_url": 1})
+    urls: set[str] = set()
+    async for doc in cursor:
+        if doc.get("cover_url"):
+            urls.add(doc["cover_url"])
+        urls.update(s["photo_url"] for s in doc.get("speakers", []) if s.get("photo_url"))
+    return urls

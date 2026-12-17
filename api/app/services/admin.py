@@ -12,12 +12,12 @@ from pydantic import BaseModel, Field, field_validator
 from app.core.errors import DomainError, ErrorCode
 from app.models import ActivityLog, ActorRef, Admin, Conference, ContactMessage, Feedback, Organizer
 from app.models.common import utcnow
-from app.repositories import accounts, messages, sessions
+from app.repositories import accounts, messages, sessions, unit_of_work
 from app.repositories import admin as repo
 from app.repositories import conferences as conference_repo
-from app.services import email, ratelimit
+from app.repositories.unit_of_work import Session
+from app.services import email, ratelimit, registrations
 from app.services.auth import Viewer, validate
-from app.services.registrations import notify_conference_cancelled
 
 MAX_PAGE = 100
 FEEDBACK = ratelimit.Limit("feedback", 10, window_seconds=3600)
@@ -154,11 +154,24 @@ async def delete_organizer(viewer: Viewer | None, organizer_id: str) -> dict[str
     organizer = await _organizer(organizer_id)
     assert organizer.id is not None
     now = utcnow()
-    for conference in await conference_repo.for_organizer(organizer.id):
-        if conference.status == "published" and conference.ends_at > now:
-            await notify_conference_cancelled(conference)
-    removed = await repo.delete_organizer_data(organizer.id)
+    # Who must be told is read first (the rows are gone after the delete) but nobody is emailed until the
+    # delete has committed: a failed delete sends nothing, and a retry cannot email anyone twice.
+    notices = [
+        (conference, await registrations.active_attendees(conference))
+        for conference in await conference_repo.for_organizer(organizer.id)
+        if conference.status == "published" and conference.ends_at > now
+    ]
+    ids = await repo.conference_ids(organizer.id)
+    owner_id = organizer.id
+
+    async def work(session: Session) -> dict[str, int]:
+        return await repo.delete_organizer_data(owner_id, session)
+
+    removed = await unit_of_work.run(work)
+    removed["checkins"] = await repo.delete_checkins(ids)
     await messages.log_activity(_actor(admin), "delete_organizer", organizer.email, removed)
+    for conference, people in notices:
+        await registrations.send_conference_cancelled(conference, people)
     return removed
 
 

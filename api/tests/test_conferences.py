@@ -404,3 +404,29 @@ async def test_conference_reports_whether_it_has_ended(api: Api, other_api: Api)
         {"slug": conf["slug"]}, {"$set": {"ends_at": datetime.now(UTC) - timedelta(minutes=1)}}
     )
     assert (await other_api.gql(ended, {"s": conf["slug"]}))["data"]["conference"]["ended"] is True
+
+
+async def test_dates_too_far_ahead_are_refused(api: Api) -> None:
+    await sign_in_organizer(api)
+    far = {"startsAt": "9999-01-01T09:00:00+05:30", "endsAt": "9999-01-02T17:00:00+05:30"}
+    res = (await api.gql(CREATE, {"input": conf_input(**far)}))["data"]["createConference"]
+    assert res["__typename"] == "UserError", res
+    near = {"startsAt": day(4 * 365, 9), "endsAt": day(4 * 365 + 1, 17)}  # four years ahead is fine
+    assert (await api.gql(CREATE, {"input": conf_input(**near)}))["data"]["createConference"][
+        "__typename"
+    ] == "Conference"
+
+
+async def test_control_characters_are_removed_from_text(api: Api) -> None:
+    await sign_in_organizer(api)
+    res = (
+        await api.gql(
+            CREATE, {"input": conf_input(title={"en": "Bad\x00 Title\x1b!"}, city="Ga\x00lle", tags=["po\x00etry"])}
+        )
+    )["data"]["createConference"]
+    assert res["__typename"] == "Conference", res
+    stored = await Conference.get(res["id"])
+    assert stored is not None
+    assert stored.title.en == "Bad Title!" and stored.venue.city == "Galle" and stored.tags == ["poetry"]
+    only_controls = (await api.gql(CREATE, {"input": conf_input(title={"en": "\x00\x01"})}))["data"]["createConference"]
+    assert only_controls["__typename"] == "UserError"

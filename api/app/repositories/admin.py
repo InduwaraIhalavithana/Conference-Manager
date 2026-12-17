@@ -16,8 +16,11 @@ from app.models import (
     Notification,
     Organizer,
     PasswordReset,
+    Question,
     Registration,
+    SessionRating,
 )
+from app.repositories.unit_of_work import Session
 
 
 def _search(q: str | None, *fields: str) -> dict[str, Any]:
@@ -103,23 +106,39 @@ async def set_hidden_for_organizer(organizer_id: PydanticObjectId, hidden: bool)
     return int(result.modified_count)
 
 
-async def delete_organizer_data(organizer_id: PydanticObjectId) -> dict[str, int]:
-    """Everything stored for one organizer: their conferences with registrations and check-ins, sessions,
-    password resets, notifications and feedback, then the account. Activity entries stay (audit trail)."""
-    conference_ids = [c.id for c in await Conference.find({"organizer_id": organizer_id}).to_list() if c.id]
+async def delete_organizer_data(organizer_id: PydanticObjectId, session: Session) -> dict[str, int]:
+    """Everything stored for one organizer, inside the caller's transaction: their conferences with
+    registrations, questions, session ratings, sessions, password resets, notifications and feedback, then the
+    account. Check-ins live in a time-series collection, which transactions cannot write to: the caller removes
+    them with `delete_checkins` after the commit. Activity entries stay (audit trail)."""
+    ids = {"$in": await conference_ids(organizer_id, session)}
     counts = {
-        "registrations": (await Registration.find({"conference_id": {"$in": conference_ids}}).delete()),
-        "checkins": (await CheckInEvent.find({"meta.conference_id": {"$in": conference_ids}}).delete()),
-        "conferences": (await Conference.find({"organizer_id": organizer_id}).delete()),
-        "sessions": (await AuthSession.find({"subject_type": "organizer", "subject_id": organizer_id}).delete()),
-        "resets": (await PasswordReset.find({"organizer_id": organizer_id}).delete()),
-        "notifications": (
-            await Notification.find({"recipient.type": "organizer", "recipient.id": organizer_id}).delete()
+        "questions": await Question.find({"conference_id": ids}).delete(session=session),
+        "ratings": await SessionRating.find({"conference_id": ids}).delete(session=session),
+        "registrations": await Registration.find({"conference_id": ids}).delete(session=session),
+        "conferences": await Conference.find({"organizer_id": organizer_id}).delete(session=session),
+        "sessions": await AuthSession.find({"subject_type": "organizer", "subject_id": organizer_id}).delete(
+            session=session
         ),
-        "feedback": (await Feedback.find({"organizer_id": organizer_id}).delete()),
-        "organizer": (await Organizer.find({"_id": organizer_id}).delete()),
+        "resets": await PasswordReset.find({"organizer_id": organizer_id}).delete(session=session),
+        "notifications": await Notification.find({"recipient.type": "organizer", "recipient.id": organizer_id}).delete(
+            session=session
+        ),
+        "feedback": await Feedback.find({"organizer_id": organizer_id}).delete(session=session),
+        "organizer": await Organizer.find({"_id": organizer_id}).delete(session=session),
     }
     return {k: int(getattr(v, "deleted_count", 0) or 0) for k, v in counts.items()}
+
+
+async def conference_ids(organizer_id: PydanticObjectId, session: Session | None = None) -> list[PydanticObjectId]:
+    found = await Conference.find({"organizer_id": organizer_id}, session=session).to_list()
+    return [c.id for c in found if c.id]
+
+
+async def delete_checkins(ids: list[PydanticObjectId]) -> int:
+    """Check-in events of these conferences (a time-series collection: outside any transaction)."""
+    result = await CheckInEvent.find({"meta.conference_id": {"$in": ids}}).delete()
+    return int(getattr(result, "deleted_count", 0) or 0)
 
 
 # ── Conferences ──────────────────────────────────────────────────────────────────────────────────────

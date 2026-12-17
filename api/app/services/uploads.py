@@ -149,17 +149,17 @@ async def delete_unused_before(cutoff: datetime) -> int:
     """Delete stored images older than `cutoff` that no conference or profile uses."""
     deleted = 0
     root = ensure_dirs()
+    in_use_by_folder = {  # one pass over each collection, not one query per image
+        RULES["avatar"].folder: await account_repo.avatar_urls(),
+    }
+    used_files = await conference_repo.used_file_urls()
     for rule in RULES.values():
         for path in (root / rule.folder).glob("*.webp"):
             if not _NAME.match(path.name):
                 continue
             modified = datetime.fromtimestamp(path.stat().st_mtime, UTC)
             url = f"{PUBLIC_PREFIX}/{rule.folder}/{path.name}"
-            in_use = (
-                await account_repo.avatar_in_use(url)
-                if rule.folder == RULES["avatar"].folder
-                else await conference_repo.file_still_used(url)
-            )
+            in_use = url in in_use_by_folder.get(rule.folder, used_files)
             if modified < cutoff and not in_use:
                 path.unlink(missing_ok=True)
                 deleted += 1

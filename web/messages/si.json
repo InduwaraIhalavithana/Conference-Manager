@@ -1203,5 +1203,10 @@
   "year": "වර්ෂය",
   "your_email": "ඔබේ ඊමේල් ලිපිනය",
   "your_name": "ඔබේ නම",
-  "your_reply": "ඔබේ පිළිතුර"
+  "your_reply": "ඔබේ පිළිතුර",
+  "nav_main": "ප්‍රධාන",
+  "about_stack": "භාවිත කළ තාක්ෂණයන්",
+  "page_previous": "පෙර පිටුව",
+  "page_next": "ඊළඟ පිටුව",
+  "admin_title": "පරිපාලනය"
 }

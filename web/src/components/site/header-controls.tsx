@@ -43,7 +43,7 @@ export function NavLinksFallback() {
 function NavLinksFor({ pathname }: { pathname: string | null }) {
   const t = useTranslations();
   return (
-    <nav aria-label="Main" className="hidden items-center lg:flex xl:gap-1">
+    <nav aria-label={t("nav_main")} className="hidden items-center lg:flex xl:gap-1">
       {NAV.map((item) => (
         <Link
           key={item.href}
@@ -153,7 +153,7 @@ export function MobileMenu() {
         <SheetHeader>
           <SheetTitle>ConferenceHub</SheetTitle>
         </SheetHeader>
-        <nav aria-label="Main" className="flex flex-col gap-1 px-4">
+        <nav aria-label={t("nav_main")} className="flex flex-col gap-1 px-4">
           {NAV.map((item) => (
             <Link
               key={item.href}

@@ -101,10 +101,10 @@ export function Pager({ offset, total, size, onChange }: { offset: number; total
     <div className="flex items-center justify-between gap-3 border-t px-4 py-3 text-sm">
       <span className="text-muted-foreground tabular-nums">{t("shown_of_total", { shown: `${offset + 1}–${Math.min(offset + size, total)}`, total })}</span>
       <div className="flex gap-2">
-        <Button variant="outline" size="sm" className="rounded-lg" disabled={offset === 0} onClick={() => onChange(Math.max(0, offset - size))} aria-label="Previous page">
+        <Button variant="outline" size="sm" className="rounded-lg" disabled={offset === 0} onClick={() => onChange(Math.max(0, offset - size))} aria-label={t("page_previous")}>
           <ChevronLeft className="size-4" aria-hidden />
         </Button>
-        <Button variant="outline" size="sm" className="rounded-lg" disabled={offset + size >= total} onClick={() => onChange(offset + size)} aria-label="Next page">
+        <Button variant="outline" size="sm" className="rounded-lg" disabled={offset + size >= total} onClick={() => onChange(offset + size)} aria-label={t("page_next")}>
           <ChevronRight className="size-4" aria-hidden />
         </Button>
       </div>

@@ -95,7 +95,7 @@ export default async function AboutPage() {
               <Code2 className="size-4" aria-hidden /> {t("about_creator_role")}
             </p>
             <p className="mt-4 leading-relaxed">{t("about_creator_body")}</p>
-            <ul className="mt-4 flex flex-wrap gap-2" aria-label="Stack">
+            <ul className="mt-4 flex flex-wrap gap-2" aria-label={t("about_stack")}>
               {["FastAPI", "GraphQL", "MongoDB", "Redis", "Next.js", "EN · SI · TA"].map((s) => (
                 <li key={s} className="rounded-full border bg-background px-3 py-1 text-xs font-semibold">
                   {s}

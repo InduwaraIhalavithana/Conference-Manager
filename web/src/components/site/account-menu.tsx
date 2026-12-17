@@ -48,13 +48,23 @@ export function AccountMenu() {
   );
 }
 
-function Initials({ name, url, className }: { name: string; url?: string | null; className?: string }) {
+/** `decorative`: the letters are drawn by CSS (not part of the page text), for a button whose aria-label already names it. */
+function Initials({ name, url, className, decorative }: { name: string; url?: string | null; className?: string; decorative?: boolean }) {
   const letters = name
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
     .join("");
+  if (decorative && !url) {
+    return (
+      <span
+        aria-hidden="true"
+        data-initials={letters || "?"}
+        className={cn("inline-flex items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 font-bold text-white before:content-[attr(data-initials)]", className)}
+      />
+    );
+  }
   return url ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={`/api${url}`} alt="" className={cn("rounded-full object-cover", className)} />
@@ -97,7 +107,7 @@ function AccountDropdown({ area }: { area: "dashboard" | "admin" }) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="rounded-full" data-tour="nav-account" aria-label={t("open_menu_account")}>
-          <Initials name={name} url={avatar} className="size-8 text-xs" />
+          <Initials name={name} url={avatar} className="size-8 text-xs" decorative />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
@@ -166,7 +176,7 @@ function NotificationBell() {
   return (
     <DropdownMenu onOpenChange={(open) => open && refetchList({ requestPolicy: "network-only" })}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative" data-tour="nav-bell" aria-label={unread ? t("notifications_unread", { count: unread }) : t("notifications")}>
+        <Button variant="ghost" size="icon" className="relative" data-tour="nav-bell" aria-label={unread ? t("notifications_unread", { count: unread > 9 ? "9+" : unread }) : t("notifications")}>
           <Bell className="size-5" aria-hidden />
           {unread > 0 && (
             <span className="absolute right-1 top-1 inline-flex min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[0.65rem] font-bold leading-4 text-white">

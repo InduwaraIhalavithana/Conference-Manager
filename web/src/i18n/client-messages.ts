@@ -46,7 +46,7 @@ export const CLIENT_KEYS = [
   "edit", "export_csv", "links_help", "location_placeholder", "my_conferences_sub", "n_registered", "new_conference",
   "no_results_filtered", "no_track", "online_url_help", "promoted_badge", "quick_pin", "ready_to_publish",
   "registered_on", "room_placeholder", "save", "saved", "search_attendees", "search_my_conferences", "send_reminders",
-  "shown_of_total", "summary_help", "tags_help", "times_local_help", "title_placeholder", "translations_help",
+  "page_next", "page_previous", "shown_of_total", "summary_help", "tags_help", "times_local_help", "title_placeholder", "translations_help",
   "undo_check_in", "venue", "view_public", "waitlist_enabled",
 ] as const;
 

@@ -19,6 +19,7 @@ import { errorMessage } from "@/lib/errors";
 import { formatNumber, formatRange, localized } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+import { Card } from "@/components/ui/card";
 type Tab = "details" | "agenda" | "speakers" | "publish";
 
 export function ConferenceEditor({ id }: { id: string }) {
@@ -163,7 +164,7 @@ function PublishPanel({ conference: c, reload }: { conference: EditorConferenceF
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-      <section className="space-y-4 rounded-2xl border bg-card p-5" aria-labelledby="publish-h">
+      <Card as="section" className="space-y-4 p-5" aria-labelledby="publish-h">
         <h2 id="publish-h" className="text-lg font-bold">
           {c.status === "DRAFT" ? t("publish_checklist") : t("publish_status")}
         </h2>
@@ -205,8 +206,8 @@ function PublishPanel({ conference: c, reload }: { conference: EditorConferenceF
         ) : (
           <p className="text-sm text-muted-foreground">{t("conference_cancelled_banner")}</p>
         )}
-      </section>
-      <section className="space-y-3 rounded-2xl border bg-card p-5">
+      </Card>
+      <Card as="section" className="space-y-3 p-5">
         <h2 className="text-lg font-bold">{t("duplicate")}</h2>
         <p className="text-sm text-muted-foreground">{t("duplicate_help")}</p>
         <Button
@@ -222,7 +223,7 @@ function PublishPanel({ conference: c, reload }: { conference: EditorConferenceF
         >
           <Copy className="size-4" aria-hidden /> {t("duplicate")}
         </Button>
-      </section>
+      </Card>
       <ConfirmDialog
         open={confirmCancel}
         onOpenChange={setConfirmCancel}

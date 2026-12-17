@@ -16,14 +16,14 @@ import type { Category, EditorConferenceFieldsFragment } from "@/graphql/generat
 import { useRouter } from "@/i18n/navigation";
 import { CATEGORIES, CATEGORY_ORDER } from "@/lib/categories";
 import { EDITOR_TZ, fromLocalInput, toLocalInput } from "@/lib/local-time";
+import { Card } from "@/components/ui/card";
+import { Select } from "@/components/ui/select";
+
 
 const PinPicker = dynamic(() => import("@/components/organizer/pin-picker"), {
   ssr: false,
   loading: () => <div className="h-72 animate-pulse rounded-2xl bg-muted" />,
 });
-
-const SELECT =
-  "h-11 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
 type State = {
   title: Texts;
@@ -133,7 +133,7 @@ export function DetailsForm({
 
   return (
     <form onSubmit={submit} className="space-y-6" noValidate>
-      <section className="space-y-4 rounded-2xl border bg-card p-5">
+      <Card as="section" className="space-y-4 p-5">
         <p className="text-xs text-muted-foreground">{t("translations_help")}</p>
         <LocalizedField label={t("field_title")} value={state.title} onChange={(v) => set("title", v)} maxLength={150} required placeholder={t("title_placeholder")} invalid={invalid("title")} />
         <LocalizedField label={t("field_summary")} value={state.summary} onChange={(v) => set("summary", v)} maxLength={300} hint={t("summary_help")} />
@@ -141,22 +141,22 @@ export function DetailsForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("field_category")}>
             {(id) => (
-              <select id={id} value={state.category} onChange={(e) => set("category", e.target.value as Category)} className={SELECT}>
+              <Select id={id} value={state.category} onChange={(e) => set("category", e.target.value as Category)} className="w-full">
                 {CATEGORY_ORDER.map((c) => (
                   <option key={c} value={c}>
                     {t(CATEGORIES[c].label)}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
           </Field>
           <Field label={`${t("field_tags")} (${t("optional")})`} hint={t("tags_help")}>
             {(id, hint) => <Input id={id} value={state.tags} onChange={(e) => set("tags", e.target.value)} aria-describedby={hint} className="h-11" />}
           </Field>
         </div>
-      </section>
+      </Card>
 
-      <section className="space-y-4 rounded-2xl border bg-card p-5">
+      <Card as="section" className="space-y-4 p-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("field_starts")} hint={t("times_local_help")}>
             {(id, hint) => (
@@ -169,9 +169,9 @@ export function DetailsForm({
             )}
           </Field>
         </div>
-      </section>
+      </Card>
 
-      <section className="space-y-4 rounded-2xl border bg-card p-5" data-tour="ed-venue">
+      <Card as="section" className="space-y-4 p-5" data-tour="ed-venue">
         <h2 className="text-lg font-bold">{t("venue")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("field_venue_name")}>
@@ -192,9 +192,9 @@ export function DetailsForm({
             <Input id={id} type="url" value={state.onlineUrl} onChange={(e) => set("onlineUrl", e.target.value)} placeholder="https://" aria-describedby={hint} aria-invalid={invalid("onlineUrl") || undefined} className="h-11" />
           )}
         </Field>
-      </section>
+      </Card>
 
-      <section className="space-y-4 rounded-2xl border bg-card p-5" data-tour="ed-capacity">
+      <Card as="section" className="space-y-4 p-5" data-tour="ed-capacity">
         <h2 className="text-lg font-bold">{t("capacity_and_status")}</h2>
         <div className="grid items-start gap-4 sm:grid-cols-2">
           <Field label={t("field_capacity")} hint={t("capacity_help")}>
@@ -207,11 +207,11 @@ export function DetailsForm({
             <span className="text-sm font-medium">{t("waitlist_enabled")}</span>
           </label>
         </div>
-      </section>
+      </Card>
 
-      <section className="rounded-2xl border bg-card p-5">
+      <Card as="section" className="p-5">
         <ImagePicker kind="cover" value={state.coverUrl} onChange={(url) => set("coverUrl", url)} label={t("tab_cover")} help={t("cover_help")} />
-      </section>
+      </Card>
 
       <div data-tour="ed-save" className="sticky bottom-4 z-10 space-y-3 rounded-2xl border bg-background/90 p-4 shadow-lg backdrop-blur">
         <ErrorNote error={error} />

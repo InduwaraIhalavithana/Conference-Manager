@@ -13,6 +13,7 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useWho } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
+import { Card } from "@/components/ui/card";
 export type OrganizerMe = Extract<NonNullable<MeQueryResult["me"]>, { __typename: "Organizer" }>;
 
 const OrganizerContext = createContext<OrganizerMe | null>(null);
@@ -99,7 +100,7 @@ export function OrganizerShell({ children }: { children: ReactNode }) {
       <div className="mx-auto grid max-w-page gap-6 px-4 py-8 sm:px-6 grid-cols-[minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           {organizer && (
-            <div className="mb-4 hidden items-center gap-3 rounded-2xl border bg-card p-3 lg:flex">
+            <Card className="mb-4 hidden items-center gap-3 p-3 lg:flex">
               <Avatar name={`${organizer.firstName} ${organizer.lastName}`} url={organizer.avatarUrl} className="size-10 text-sm" />
               <div className="min-w-0">
                 <p className="truncate font-semibold">
@@ -107,7 +108,7 @@ export function OrganizerShell({ children }: { children: ReactNode }) {
                 </p>
                 <p className="truncate text-xs text-muted-foreground">{organizer.organization ?? organizer.email}</p>
               </div>
-            </div>
+            </Card>
           )}
           <ScrollStrip aria-label={t("nav_my_dashboard")} className="flex gap-1 lg:flex-col">
             {NAV.map((item) => {

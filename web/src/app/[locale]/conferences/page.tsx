@@ -13,6 +13,7 @@ import { query } from "@/lib/graphql/server";
 import type { Locale } from "@/i18n/routing";
 import { alternates } from "@/lib/seo";
 
+import { Card } from "@/components/ui/card";
 const Cities = graphql(`
   query BrowseCities {
     upcomingCities(first: 50) { city }
@@ -36,7 +37,7 @@ export default async function ConferencesPage({ searchParams }: PageProps<"/[loc
         </div>
       </section>
       <div className="mx-auto max-w-page space-y-8 px-4 py-8 sm:px-6">
-        <Suspense fallback={<div className="h-44 animate-pulse rounded-2xl border bg-card" />}>
+        <Suspense fallback={<Card className="h-44 animate-pulse" />}>
           <Filters />
         </Suspense>
         <Suspense

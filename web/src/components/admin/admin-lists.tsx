@@ -26,6 +26,9 @@ import type { Locale } from "@/i18n/routing";
 import { errorMessage } from "@/lib/errors";
 import { formatDate, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+
+import { Card } from "@/components/ui/card";
 
 const PAGE = 25;
 
@@ -104,7 +107,7 @@ export function AdminOrganizers() {
         />
         <SearchBox value={typed} onChange={(v) => { setTyped(v); setOffset(0); }} placeholder={t("search_organizers")} />
       </div>
-      <div className="overflow-hidden rounded-2xl border bg-card">
+      <Card className="overflow-hidden">
         {fetching && !page ? (
           <div className="h-60 animate-pulse bg-muted" />
         ) : !page || page.items.length === 0 ? (
@@ -117,7 +120,7 @@ export function AdminOrganizers() {
           </ul>
         )}
         {page && <Pager offset={offset} total={page.total} size={PAGE} onChange={setOffset} />}
-      </div>
+      </Card>
     </div>
   );
 }
@@ -151,8 +154,8 @@ function OrganizerRow({ item, onChanged }: { item: OrgItem; onChanged: () => voi
       <div className="min-w-0 flex-[1_1_13rem]">
         <p className="flex flex-wrap items-center gap-2 font-semibold">
           {name}
-          {item.suspended && <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">{t("status_suspended")}</span>}
-          {!o.emailVerified && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">{t("status_unverified")}</span>}
+          {item.suspended && <Badge tone="solid-danger">{t("status_suspended")}</Badge>}
+          {!o.emailVerified && <Badge>{t("status_unverified")}</Badge>}
         </p>
         <p className="truncate text-sm text-muted-foreground">
           {o.email}
@@ -160,7 +163,7 @@ function OrganizerRow({ item, onChanged }: { item: OrgItem; onChanged: () => voi
         </p>
       </div>
       <div className="text-right text-xs text-muted-foreground">
-        <p className="font-semibold text-foreground">{t("n_conferences", { count: formatNumber(item.conferences, locale) })}</p>
+        <p className="font-semibold text-foreground">{t("n_conferences", { count: item.conferences })}</p>
         <p>{t("member_since", { date: formatDate(o.createdAt, locale) })}</p>
       </div>
       <DropdownMenu>
@@ -248,7 +251,7 @@ export function AdminConferences() {
         />
         <SearchBox value={typed} onChange={(v) => { setTyped(v); setOffset(0); }} placeholder={t("search_admin_conferences")} />
       </div>
-      <div className="overflow-hidden rounded-2xl border bg-card">
+      <Card className="overflow-hidden">
         {fetching && !page ? (
           <div className="h-60 animate-pulse bg-muted" />
         ) : !page || page.items.length === 0 ? (
@@ -266,11 +269,11 @@ export function AdminConferences() {
                         {c.title}
                       </Link>
                     )}
-                    <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">{statusLabel(c.status)}</span>
+                    <Badge>{statusLabel(c.status)}</Badge>
                     {c.hidden && (
-                      <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
+                      <Badge tone="solid-danger">
                         {c.hiddenReason === "suspended" ? t("badge_hidden_suspended") : t("badge_hidden")}
-                      </span>
+                      </Badge>
                     )}
                   </p>
                   <p className="truncate text-sm text-muted-foreground">
@@ -297,7 +300,7 @@ export function AdminConferences() {
           </ul>
         )}
         {page && <Pager offset={offset} total={page.total} size={PAGE} onChange={setOffset} />}
-      </div>
+      </Card>
       <ConfirmDialog
         open={hiding !== null}
         onOpenChange={(open) => !open && setHiding(null)}

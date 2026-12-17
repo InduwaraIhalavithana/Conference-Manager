@@ -5,6 +5,14 @@ reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 
 ## v3 (in progress)
 
+### Shared UI pieces (2026-12-17)
+- New `Card`, `Progress`, `Select` and `Badge` in `web/src/components/ui` replace the copies written out page by page
+  (59 card boxes, 5 progress bars, 10 selects, 21 status pills). The pages look the same as before (pixel-compared).
+- The admin organizer list says "1 conference" instead of "1 conferences" in English.
+- Removed the unused direct packages `clsx`, `tailwind-merge` and `@urql/core` (the first and last are still installed
+  by other packages).
+- A unit test fails if the card box, progress bar, native select or status pill is written out again outside `ui/`.
+
 ### Speed at scale (2026-12-17)
 - The admin overview and the home page figures no longer scan every registration on each call: a new index on
   `registrations (created_at, active)`, a 30 s cache for the admin overview, and a lock so that when the home page

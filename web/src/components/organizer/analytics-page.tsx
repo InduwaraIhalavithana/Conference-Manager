@@ -11,12 +11,13 @@ import { FeedbackPanel } from "@/components/organizer/feedback-panel";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatDate, formatDay, formatNumber, formatTime } from "@/lib/format";
+import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { Select } from "@/components/ui/select";
+
 
 const COLORS = { primary: "var(--chart-1, #0284c7)", left: "var(--destructive)", wait: "#f59e0b", arrivals: "#10b981" };
 const AXIS = { fontSize: 12, fill: "var(--muted-foreground)" };
-const SELECT =
-  "h-11 w-full max-w-md rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
-
 function pct(part: number, whole: number | null | undefined): string {
   return whole ? `${Math.round((part / whole) * 100)}%` : "–";
 }
@@ -40,14 +41,14 @@ export function AnalyticsPage({ initialConference }: { initialConference: string
         <label htmlFor={selectId} className="text-sm font-medium">
           {t("an_conference")}
         </label>
-        <select id={selectId} value={conferenceId} onChange={(e) => setConferenceId(e.target.value)} className={SELECT}>
+        <Select id={selectId} value={conferenceId} onChange={(e) => setConferenceId(e.target.value)} className="w-full max-w-md">
           <option value="">{t("an_overview")}</option>
           {overview?.conferences.map((c) => (
             <option key={c.id} value={c.id}>
               {c.title}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
       {conferenceId ? <ConferenceView id={conferenceId} /> : <OverviewView overview={overview} />}
     </div>
@@ -56,7 +57,7 @@ export function AnalyticsPage({ initialConference }: { initialConference: string
 
 function Tile({ label, value, sub, icon: Icon }: { label: string; value: string; sub?: string; icon: typeof Users }) {
   return (
-    <div className="flex animate-rise flex-col-reverse rounded-2xl border bg-card p-4 shadow-sm">
+    <Card className="flex animate-rise flex-col-reverse p-4 shadow-sm">
       <dt className="text-xs text-muted-foreground xl:text-sm">
         {label}
         {sub && <span className="block text-xs">{sub}</span>}
@@ -67,18 +68,18 @@ function Tile({ label, value, sub, icon: Icon }: { label: string; value: string;
           <Icon className="size-5" aria-hidden />
         </span>
       </dd>
-    </div>
+    </Card>
   );
 }
 
 function ChartCard({ title, sub, children, empty }: { title: string; sub?: string; children: React.ReactNode; empty: boolean }) {
   const t = useTranslations();
   return (
-    <section className="rounded-2xl border bg-card p-5" aria-label={title} data-tour="an-chart">
+    <Card as="section" className="p-5" aria-label={title} data-tour="an-chart">
       <h2 className="font-bold">{title}</h2>
       {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
       <div className="mt-4 h-64">{empty ? <p className="flex h-full items-center justify-center text-sm text-muted-foreground">{t("an_no_data")}</p> : children}</div>
-    </section>
+    </Card>
   );
 }
 
@@ -116,7 +117,7 @@ function OverviewView({ overview }: { overview: { byDay: { day: string; register
           </BarChart>
         </ResponsiveContainer>
       </ChartCard>
-      <section className="overflow-hidden rounded-2xl border bg-card" aria-labelledby="fill-h" data-tour="an-table">
+      <Card as="section" className="overflow-hidden" aria-labelledby="fill-h" data-tour="an-table">
         <h2 id="fill-h" className="border-b px-5 py-3 font-bold">
           {t("an_fill")}
         </h2>
@@ -135,9 +136,7 @@ function OverviewView({ overview }: { overview: { byDay: { day: string; register
                     <p className="text-xs text-muted-foreground">{formatDate(c.startsAt, locale)}</p>
                   </div>
                   <div className="flex items-center gap-3 text-xs">
-                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden>
-                      <div className="h-full rounded-full bg-gradient-to-r from-brand to-brand-2" style={{ width: `${fill}%` }} />
-                    </div>
+                    <Progress value={fill} className="flex-1" />
                     <span className="w-24 text-right tabular-nums text-muted-foreground">
                       {formatNumber(c.registered, locale)}
                       {c.capacity ? ` / ${formatNumber(c.capacity, locale)}` : ""}
@@ -148,7 +147,7 @@ function OverviewView({ overview }: { overview: { byDay: { day: string; register
             })}
           </ul>
         )}
-      </section>
+      </Card>
     </div>
   );
 }

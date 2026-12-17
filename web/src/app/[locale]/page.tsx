@@ -17,6 +17,7 @@ import { formatDate, formatNumber, localized } from "@/lib/format";
 import { query } from "@/lib/graphql/server";
 import { alternates } from "@/lib/seo";
 
+import { Card } from "@/components/ui/card";
 const HomeData = graphql(`
   query HomeData {
     platformStats {
@@ -62,7 +63,7 @@ export default async function HomePage() {
           <div className="animate-lift space-y-5">
             <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">{t("home_title")}</h1>
             <p className="max-w-xl text-muted-foreground">{t("home_subtitle")}</p>
-            <form action={`/${locale}/conferences`} method="get" role="search" data-tour="hm-search" className="flex max-w-xl gap-2 rounded-2xl border bg-card p-2 shadow-sm focus-within:ring-4 focus-within:ring-ring/50">
+            <Card as="form" action={`/${locale}/conferences`} method="get" role="search" data-tour="hm-search" className="flex max-w-xl gap-2 p-2 shadow-sm focus-within:ring-4 focus-within:ring-ring/50">
               <label htmlFor="home-search" className="sr-only">
                 {t("search")}
               </label>
@@ -79,7 +80,7 @@ export default async function HomePage() {
               <Button type="submit" size="lg" className="h-11 rounded-xl px-5">
                 {t("search")}
               </Button>
-            </form>
+            </Card>
             <Suspense fallback={<div className="h-20 animate-pulse rounded-2xl bg-muted" />}>
               <Topics />
             </Suspense>
@@ -276,7 +277,7 @@ async function Cities() {
   }
   const max = Math.max(...upcomingCities.map((c) => c.count));
   return (
-    <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
+    <Card as="ul" className="divide-y overflow-hidden">
       {upcomingCities.map((c) => (
         <li key={c.city}>
           <Link href={{ pathname: "/conferences", query: { city: c.city } }} className="group flex items-center gap-3 px-4 py-2.5 transition hover:bg-accent">
@@ -289,7 +290,7 @@ async function Cities() {
           </Link>
         </li>
       ))}
-    </ul>
+    </Card>
   );
 }
 

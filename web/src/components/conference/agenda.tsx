@@ -7,6 +7,9 @@ import { useState } from "react";
 import type { Locale } from "@/i18n/routing";
 import { formatDay, formatTime, localized } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+
+import { Card } from "@/components/ui/card";
 
 type Text = { en: string; si: string | null; ta: string | null };
 
@@ -78,15 +81,15 @@ export function Agenda({ data }: { data: AgendaData }) {
               style={{ background: s.track?.color ?? "var(--primary)" }}
               aria-hidden
             />
-            <div className={cn("rounded-2xl border bg-card p-4 shadow-sm", s.kind === "BREAK" && "border-dashed bg-transparent shadow-none")}>
+            <Card className={cn("p-4 shadow-sm", s.kind === "BREAK" && "border-dashed bg-transparent shadow-none")}>
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums">
                   <Clock className="size-4 text-primary" aria-hidden />
                   {formatTime(s.startsAt, locale, data.timezone)} – {formatTime(s.endsAt, locale, data.timezone)}
                 </span>
-                <span className={cn("rounded-full border px-2 py-0.5 text-xs font-bold", KIND_STYLE[s.kind])}>
+                <Badge tone="plain" className={cn("border font-bold", KIND_STYLE[s.kind])}>
                   {t(`kind_${s.kind.toLowerCase()}`)}
-                </span>
+                </Badge>
                 {s.track && (
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
                     <span className="size-2.5 rounded-full" style={{ background: s.track.color }} aria-hidden />
@@ -115,7 +118,7 @@ export function Agenda({ data }: { data: AgendaData }) {
                   ))}
                 </div>
               )}
-            </div>
+            </Card>
           </li>
         ))}
       </ol>
@@ -132,8 +135,8 @@ export function Avatar({ name, photoUrl, size = "size-12" }: { name: string; pho
     .join("")
     .toUpperCase();
   return photoUrl ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/api${photoUrl}`} alt="" className={cn(size, "shrink-0 rounded-full object-cover")} />
+    // eslint-disable-next-line @next/next/no-img-element -- uploads are already re-encoded to WebP by the API and served from /api; next/image would need remote patterns and a local-address allowance for little gain
+    <img src={`/api${photoUrl}`} alt="" loading="lazy" decoding="async" className={cn(size, "shrink-0 rounded-full object-cover")} />
   ) : (
     <span
       className={cn(size, "inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-xs font-bold text-white")}

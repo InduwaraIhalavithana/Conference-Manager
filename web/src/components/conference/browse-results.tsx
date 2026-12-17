@@ -11,10 +11,11 @@ import { Button } from "@/components/ui/button";
 import { BrowseConferences, type BrowseItem } from "@/components/conference/browse-query";
 import type { ConferenceFilter } from "@/graphql/generated/graphql";
 
+import { Card } from "@/components/ui/card";
 // Leaflet needs the browser (window), so the map is only ever rendered there.
 const ConferenceMap = dynamic(() => import("@/components/conference/conference-map"), {
   ssr: false,
-  loading: () => <div className="h-[32rem] animate-pulse rounded-2xl border bg-card" />,
+  loading: () => <Card className="h-[32rem] animate-pulse" />,
 });
 
 export function BrowseResults({

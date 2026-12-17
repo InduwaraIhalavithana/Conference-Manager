@@ -15,6 +15,7 @@ import type { Locale } from "@/i18n/routing";
 import { formatDate, formatNumber, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+import { Card } from "@/components/ui/card";
 const DASHBOARD_CONTEXT = {
   additionalTypenames: ["ContactMessage", "FeedbackItem", "AdminOrganizer", "AdminConference"],
 };
@@ -74,9 +75,9 @@ export function AdminDashboard() {
       <ul className="grid grid-cols-2 gap-4 xl:grid-cols-4" data-tour="adm-stats">
         {tiles.map((tile, i) => (
           <li key={tile.label} className="flex">
-            <Link
+            <Card as={Link}
               href={tile.href}
-              className="flex w-full animate-rise flex-col-reverse rounded-2xl border bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+              className="flex w-full animate-rise flex-col-reverse p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
               style={{ animationDelay: `${i * 60}ms` }}
             >
               <span className="text-sm text-muted-foreground">
@@ -89,7 +90,7 @@ export function AdminDashboard() {
                   <tile.icon className="size-5" aria-hidden />
                 </span>
               </span>
-            </Link>
+            </Card>
           </li>
         ))}
       </ul>
@@ -106,7 +107,7 @@ export function AdminDashboard() {
       )}
       <div className="grid gap-6 xl:grid-cols-[1fr_1.1fr]">
         <SystemCard compact />
-        <section data-tour="adm-notes" aria-labelledby="admin-notes" className="flex flex-col rounded-2xl border bg-card">
+        <Card as="section" data-tour="adm-notes" aria-labelledby="admin-notes" className="flex flex-col">
           <h2 id="admin-notes" className="border-b px-5 py-3 text-lg font-bold">
             {t("notifications")}
           </h2>
@@ -126,7 +127,7 @@ export function AdminDashboard() {
               ))}
             </ul>
           )}
-        </section>
+        </Card>
       </div>
       {soon && soon.conferences.edges.length > 0 && (
         <section aria-labelledby="admin-soon" data-tour="adm-soon">
@@ -173,7 +174,7 @@ export function SystemCard({ compact = false }: { compact?: boolean }) {
   const allOk = s ? s.mongo && s.redis && s.workerRunning && s.jobs.every((j) => j.ok) : false;
 
   return (
-    <section aria-labelledby="system-h" className="rounded-2xl border bg-card p-5" data-tour="adm-system">
+    <Card as="section" aria-labelledby="system-h" className="p-5" data-tour="adm-system">
       <div className="flex items-center justify-between gap-3">
         <h2 id="system-h" className="flex items-center gap-2 text-lg font-bold">
           <ServerCog className="size-5 text-primary" aria-hidden /> {t("sys_title")}
@@ -257,6 +258,6 @@ export function SystemCard({ compact = false }: { compact?: boolean }) {
           )}
         </>
       )}
-    </section>
+    </Card>
   );
 }

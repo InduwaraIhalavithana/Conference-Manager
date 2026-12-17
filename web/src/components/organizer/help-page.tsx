@@ -11,7 +11,9 @@ import { ErrorNote, Field, type FormError, SubmitButton } from "@/components/aut
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/i18n/routing";
 import { formatDate } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+
+import { Card } from "@/components/ui/card";
 
 const FAQ_COUNT = 8;
 
@@ -31,7 +33,7 @@ export function HelpPage() {
         <p className="mt-1 text-muted-foreground">{t("help_sub")}</p>
       </header>
       <div className="grid gap-6 xl:grid-cols-[1.2fr_1fr]">
-        <section aria-labelledby="faq-h" className="rounded-2xl border bg-card p-5">
+        <Card as="section" aria-labelledby="faq-h" className="p-5">
           <h2 id="faq-h" className="text-lg font-bold">
             {t("tab_faq")}
           </h2>
@@ -56,7 +58,7 @@ export function HelpPage() {
               ))}
             </div>
           )}
-        </section>
+        </Card>
         <div className="space-y-6">
           <FeedbackForm />
           <MyMessages />
@@ -89,7 +91,7 @@ function FeedbackForm() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-2xl border bg-card p-5" noValidate>
+    <Card as="form" onSubmit={submit} className="space-y-4 p-5" noValidate>
       <div>
         <h2 className="flex items-center gap-2 text-lg font-bold">
           <Send className="size-5 text-primary" aria-hidden /> {t("tab_send_feedback")}
@@ -114,7 +116,7 @@ function FeedbackForm() {
       <SubmitButton busy={busy} className="w-auto px-6">
         <Send className="size-4" aria-hidden /> {t("contact_send")}
       </SubmitButton>
-    </form>
+    </Card>
   );
 }
 
@@ -125,7 +127,7 @@ function MyMessages() {
   const items = data?.myFeedback.__typename === "FeedbackList" ? data.myFeedback.items : [];
   const label = { OPEN: t("status_open"), REPLIED: t("status_replied"), CLOSED: t("status_closed") };
   return (
-    <section aria-labelledby="mine-h" className="rounded-2xl border bg-card">
+    <Card as="section" aria-labelledby="mine-h">
       <h2 id="mine-h" className="flex items-center gap-2 border-b px-5 py-3 text-lg font-bold">
         <MessageSquare className="size-5 text-primary" aria-hidden /> {t("tab_my_feedback")}
       </h2>
@@ -140,7 +142,7 @@ function MyMessages() {
             <li key={f.id} className="p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-semibold">{f.subject}</p>
-                <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", f.status === "REPLIED" ? "bg-success/15 text-success" : "bg-muted text-muted-foreground")}>{label[f.status]}</span>
+                <Badge tone={f.status === "REPLIED" ? "success" : "neutral"}>{label[f.status]}</Badge>
               </div>
               <p className="text-xs text-muted-foreground">{formatDate(f.createdAt, locale)}</p>
               <p className="mt-1 whitespace-pre-line text-sm">{f.message}</p>
@@ -154,6 +156,6 @@ function MyMessages() {
           ))}
         </ul>
       )}
-    </section>
+    </Card>
   );
 }

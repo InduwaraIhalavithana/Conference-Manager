@@ -14,6 +14,10 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatDate, formatNumber, formatTime, localized } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+
+import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 
 const DashboardData = graphql(`
   query DashboardData {
@@ -96,7 +100,7 @@ export function DashboardHome() {
 
       <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4" data-tour="dash-stats">
         {stats.map((s, i) => (
-          <div key={s.label} className="flex animate-rise flex-col-reverse rounded-2xl border bg-card p-4 shadow-sm" style={{ animationDelay: `${i * 60}ms` }}>
+          <Card key={s.label} className="flex animate-rise flex-col-reverse p-4 shadow-sm" style={{ animationDelay: `${i * 60}ms` }}>
             <dt className="text-xs text-muted-foreground xl:text-sm">{s.label}</dt>
             <dd className="mt-2 flex items-center justify-between">
               <span className="text-3xl font-extrabold tabular-nums">{fetching && !data ? "–" : formatNumber(s.value, locale)}</span>
@@ -104,12 +108,12 @@ export function DashboardHome() {
                 <s.icon className="size-5" aria-hidden />
               </span>
             </dd>
-          </div>
+          </Card>
         ))}
       </dl>
 
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-        <section data-tour="dash-upcoming" aria-labelledby="upcoming-h" className="flex flex-col rounded-2xl border bg-card p-5">
+        <Card as="section" data-tour="dash-upcoming" aria-labelledby="upcoming-h" className="flex flex-col p-5">
           <h2 id="upcoming-h" className="mb-4 text-lg font-bold">
             {t("upcoming_conferences")}
           </h2>
@@ -139,16 +143,14 @@ export function DashboardHome() {
                       <Link href={`/dashboard/conferences/${c.id}`} className="font-semibold hover:text-primary">
                         {localized(c.title, locale)}
                       </Link>
-                      <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", c.status === "DRAFT" ? "bg-muted text-muted-foreground" : "bg-success/15 text-success")}>
+                      <Badge tone={c.status === "DRAFT" ? "neutral" : "success"}>
                         {c.status === "DRAFT" ? t("status_draft") : t("status_published")}
-                      </span>
+                      </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">{formatDate(c.startsAt, locale, "medium", c.timezone)}</p>
                     {c.capacity !== null && (
                       <div className="mt-2 flex items-center gap-3 text-xs">
-                        <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden>
-                          <div className="h-full rounded-full bg-gradient-to-r from-brand to-brand-2" style={{ width: `${pct}%` }} />
-                        </div>
+                        <Progress value={pct} className="flex-1" />
                         <span className="tabular-nums text-muted-foreground">{t("seats_of", { taken: formatNumber(taken, locale), capacity: formatNumber(c.capacity, locale) })}</span>
                       </div>
                     )}
@@ -166,10 +168,10 @@ export function DashboardHome() {
               <Plus className="size-4" aria-hidden /> {t("new_conference")}
             </Link>
           )}
-        </section>
+        </Card>
 
         <div className="space-y-6">
-          <section aria-labelledby="start-h" className="rounded-2xl border bg-card p-5">
+          <Card as="section" aria-labelledby="start-h" className="p-5">
             <h2 id="start-h" className="mb-3 text-lg font-bold">
               {t("getting_started")}
             </h2>
@@ -190,9 +192,9 @@ export function DashboardHome() {
                 </li>
               ))}
             </ul>
-          </section>
+          </Card>
 
-          <section aria-labelledby="recent-h" className="rounded-2xl border bg-card">
+          <Card as="section" aria-labelledby="recent-h">
             <h2 id="recent-h" className="border-b px-5 py-3 text-lg font-bold">
               {t("notifications")}
             </h2>
@@ -207,7 +209,7 @@ export function DashboardHome() {
                 ))}
               </ul>
             )}
-          </section>
+          </Card>
         </div>
       </div>
 
@@ -217,7 +219,7 @@ export function DashboardHome() {
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {quick.map((q) => (
-            <Link key={q.label} href={q.href} className="group flex items-center gap-3 rounded-2xl border bg-card p-4 transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg">
+            <Card as={Link} key={q.label} href={q.href} className="group flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg">
               <span className="inline-flex size-10 items-center justify-center rounded-xl bg-primary/12 text-primary">
                 <q.icon className="size-5" aria-hidden />
               </span>
@@ -225,7 +227,7 @@ export function DashboardHome() {
                 <span className="block font-semibold group-hover:text-primary">{q.label}</span>
                 <span className="block text-xs text-muted-foreground">{q.sub}</span>
               </span>
-            </Link>
+            </Card>
           ))}
         </div>
       </section>

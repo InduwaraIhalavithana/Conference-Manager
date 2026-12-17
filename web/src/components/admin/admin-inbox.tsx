@@ -23,6 +23,10 @@ import type { Locale } from "@/i18n/routing";
 import { errorMessage } from "@/lib/errors";
 import { formatDate, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+
+import { Card } from "@/components/ui/card";
+import { Select } from "@/components/ui/select";
 
 const PAGE = 20;
 const TEXTAREA =
@@ -134,7 +138,7 @@ function Contacts() {
           { key: "ALL", label: t("filter_all") },
         ]}
       />
-      <div className="overflow-hidden rounded-2xl border bg-card">
+      <Card className="overflow-hidden">
         {!page ? (
           <div className="h-48 animate-pulse bg-muted" />
         ) : page.items.length === 0 ? (
@@ -156,9 +160,9 @@ function Contacts() {
                       {t(`topic_${m.topic}`)} · {when(m.createdAt)}
                     </p>
                   </div>
-                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", m.status === "OPEN" ? "bg-amber-400 text-black" : "bg-success/15 text-success")}>
+                  <Badge tone={m.status === "OPEN" ? "attention" : "success"}>
                     {m.status === "OPEN" ? t("status_open") : t("status_resolved")}
-                  </span>
+                  </Badge>
                 </div>
                 <p className="mt-2 whitespace-pre-line text-sm">{m.message}</p>
                 {replying === m.id ? (
@@ -206,7 +210,7 @@ function Contacts() {
           </ul>
         )}
         {page && <Pager offset={offset} total={page.total} size={PAGE} onChange={setOffset} />}
-      </div>
+      </Card>
     </div>
   );
 }
@@ -245,7 +249,7 @@ function FeedbackList() {
           { key: "ALL", label: t("filter_all") },
         ]}
       />
-      <div className="overflow-hidden rounded-2xl border bg-card">
+      <Card className="overflow-hidden">
         {!page ? (
           <div className="h-48 animate-pulse bg-muted" />
         ) : page.items.length === 0 ? (
@@ -264,7 +268,7 @@ function FeedbackList() {
                       {f.organizerName ?? "–"} · {f.organizerEmail ?? ""} · {when(f.createdAt)}
                     </p>
                   </div>
-                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", f.status === "OPEN" ? "bg-amber-400 text-black" : "bg-muted text-muted-foreground")}>{label[f.status]}</span>
+                  <Badge tone={f.status === "OPEN" ? "attention" : "neutral"}>{label[f.status]}</Badge>
                 </div>
                 <p className="mt-2 whitespace-pre-line text-sm">{f.message}</p>
                 {f.reply && (
@@ -315,7 +319,7 @@ function FeedbackList() {
           </ul>
         )}
         {page && <Pager offset={offset} total={page.total} size={PAGE} onChange={setOffset} />}
-      </div>
+      </Card>
     </div>
   );
 }
@@ -354,14 +358,14 @@ export function AdminActivity() {
         <label className="sr-only" htmlFor="activity-action">
           {t("filter_action")}
         </label>
-        <select
+        <Select
           id="activity-action"
           value={action}
           onChange={(e) => {
             setAction(e.target.value);
             setOffset(0);
           }}
-          className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          className="h-10"
         >
           <option value="">{t("all_actions")}</option>
           {page?.actions.map((a) => (
@@ -369,9 +373,9 @@ export function AdminActivity() {
               {actionLabel(a)}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
-      <div className="overflow-hidden rounded-2xl border bg-card" data-tour="av-list">
+      <Card className="overflow-hidden" data-tour="av-list">
         {!page ? (
           <div className="h-48 animate-pulse bg-muted" />
         ) : page.items.length === 0 ? (
@@ -392,9 +396,9 @@ export function AdminActivity() {
                   <tr key={e.id}>
                     <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-muted-foreground">{when(e.createdAt)}</td>
                     <td className="px-4 py-2.5">
-                      <span className={cn("mr-1.5 rounded-full px-1.5 py-0.5 text-xs font-semibold", e.actorType === "admin" ? "bg-slate-700 text-white" : "bg-primary/12 text-primary")}>
+                      <Badge tone={e.actorType === "admin" ? "strong" : "info"} className="mr-1.5 inline px-1.5">
                         {e.actorType === "admin" ? t("role_admin") : t("role_organizer")}
-                      </span>{" "}
+                      </Badge>{" "}
                       {e.actorName ?? "–"}
                     </td>
                     <td className="px-4 py-2.5 font-medium">{actionLabel(e.action)}</td>
@@ -406,7 +410,7 @@ export function AdminActivity() {
           </div>
         )}
         {page && <Pager offset={offset} total={page.total} size={50} onChange={setOffset} />}
-      </div>
+      </Card>
     </div>
   );
 }

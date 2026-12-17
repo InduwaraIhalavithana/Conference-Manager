@@ -9,6 +9,9 @@ import type { Locale } from "@/i18n/routing";
 import { CATEGORIES } from "@/lib/categories";
 import { dateBadge, formatNumber, formatRange, localized } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+
+import { Card } from "@/components/ui/card";
 
 export const ConferenceCardFields = graphql(`
   fragment ConferenceCardFields on Conference {
@@ -37,10 +40,10 @@ export function CategoryChip({ category, className }: { category: ConferenceCard
   const style = CATEGORIES[category];
   const Icon = style.icon;
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold", style.chip, className)}>
+    <Badge tone="plain" className={cn("border px-2.5", style.chip, className)}>
       <Icon className="size-3.5" aria-hidden />
       {t(style.label)}
-    </span>
+    </Badge>
   );
 }
 
@@ -64,18 +67,17 @@ export function SeatsBadge({ capacity, seatsLeft }: { capacity: number | null; s
   if (capacity === null || seatsLeft === null) return null;
   const share = capacity ? 1 - seatsLeft / capacity : 0;
   if (seatsLeft === 0) {
-    return <span className="rounded-full bg-warning/15 px-2.5 py-0.5 text-xs font-semibold text-warning">{t("seats_full")}</span>;
+    return (
+      <Badge tone="warning" className="px-2.5">
+        {t("seats_full")}
+      </Badge>
+    );
   }
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-        share > 0.8 ? "bg-warning/15 text-warning" : "bg-success/15 text-success",
-      )}
-    >
+    <Badge tone={share > 0.8 ? "warning" : "success"} className="px-2.5">
       <Users className="size-3.5" aria-hidden />
       {t("seats_left", { count: formatNumber(seatsLeft, locale) })}
-    </span>
+    </Badge>
   );
 }
 
@@ -98,9 +100,9 @@ export function ConferenceCard({
   const title = localized(c.title, locale);
 
   return (
-    <Link
+    <Card as={Link}
       href={`/c/${c.slug}`}
-      className="card-sheen group flex animate-rise flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10 focus-visible:ring-2 focus-visible:ring-ring"
+      className="card-sheen group flex animate-rise flex-col overflow-hidden shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/10 focus-visible:ring-2 focus-visible:ring-ring"
       style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
     >
       <div className="relative aspect-[16/8] overflow-hidden">
@@ -140,7 +142,7 @@ export function ConferenceCard({
           )}
         </div>
       </div>
-    </Link>
+    </Card>
   );
 }
 
@@ -150,9 +152,9 @@ export function ConferenceRow({ conference: c }: { conference: ConferenceCardFie
   const locale = useLocale() as Locale;
   const badge = dateBadge(c.startsAt, locale, c.timezone);
   return (
-    <Link
+    <Card as={Link}
       href={`/c/${c.slug}`}
-      className="group flex animate-rise gap-3 rounded-2xl border bg-card p-2.5 transition hover:border-primary/50 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex animate-rise gap-3 p-2.5 transition hover:border-primary/50 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="relative w-24 shrink-0 self-stretch overflow-hidden rounded-xl sm:w-32">
         <Cover conference={c} className="absolute inset-0" />
@@ -172,19 +174,19 @@ export function ConferenceRow({ conference: c }: { conference: ConferenceCardFie
           <SeatsBadge capacity={c.capacity} seatsLeft={c.seatsLeft} />
         </div>
       </div>
-    </Link>
+    </Card>
   );
 }
 
 export function ConferenceCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl border bg-card">
+    <Card className="overflow-hidden">
       <div className="aspect-[16/8] animate-pulse bg-muted" />
       <div className="space-y-3 p-4">
         <div className="h-5 w-24 animate-pulse rounded-full bg-muted" />
         <div className="h-6 w-4/5 animate-pulse rounded bg-muted" />
         <div className="h-4 w-3/5 animate-pulse rounded bg-muted" />
       </div>
-    </div>
+    </Card>
   );
 }

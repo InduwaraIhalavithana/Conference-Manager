@@ -165,6 +165,6 @@ export function CoverArt({ category, seed, className }: { category: Category; se
 /** The organizer's picture when there is one, otherwise the drawn cover. */
 export function Cover({ conference, className }: { conference: { coverUrl: string | null; category: Category; slug: string }; className?: string }) {
   if (!conference.coverUrl) return <CoverArt category={conference.category} seed={conference.slug} className={className} />;
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/api${conference.coverUrl}`} alt="" loading="lazy" className={cn("size-full object-cover", className)} />;
+  // eslint-disable-next-line @next/next/no-img-element -- uploads are already re-encoded to WebP by the API and served from /api; next/image would need remote patterns and a local-address allowance for little gain
+  return <img src={`/api${conference.coverUrl}`} alt="" loading="lazy" decoding="async" className={cn("size-full object-cover", className)} />;
 }

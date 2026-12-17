@@ -8,6 +8,7 @@ import { graphql } from "@/graphql/generated";
 import type { Locale } from "@/i18n/routing";
 import { formatDate, formatNumber, localized } from "@/lib/format";
 
+import { Card } from "@/components/ui/card";
 const ConferenceFeedbackQuery = graphql(`
   query ConferenceFeedback($conferenceId: ID!) {
     conferenceFeedback(conferenceId: $conferenceId) {
@@ -48,7 +49,7 @@ export function FeedbackPanel({ id }: { id: string }) {
   const titleOf = (title: { en: string; si?: string | null; ta?: string | null } | null | undefined) => (title ? localized(title, locale) : t("feedback_overall"));
 
   return (
-    <section aria-labelledby="an-fb-h" className="rounded-2xl border bg-card" data-tour="an-feedback">
+    <Card as="section" aria-labelledby="an-fb-h" data-tour="an-feedback">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b px-5 py-4">
         <div>
           <h2 id="an-fb-h" className="flex items-center gap-2 font-bold">
@@ -106,6 +107,6 @@ export function FeedbackPanel({ id }: { id: string }) {
           </div>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

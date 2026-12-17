@@ -124,8 +124,8 @@ async function TicketView({ params }: { params: PageProps<"/[locale]/ticket/[cod
         </div>
       </header>
 
-      <div className="grid gap-0 md:grid-cols-[minmax(0,340px)_1fr]">
-        <section data-tour="tk-qr" aria-label={t("ticket_code")} className="flex flex-col items-center gap-3 border-b border-dashed p-6 text-center md:border-b-0 md:border-r sm:p-8">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-0 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+        <section data-tour="tk-qr" aria-label={t("ticket_code")} className="flex min-w-0 flex-col items-center gap-3 border-b border-dashed p-6 text-center md:border-b-0 md:border-r sm:p-8">
           {qr ? (
             <div className="w-full max-w-[250px] rounded-2xl bg-white p-3 shadow-inner [&_svg]:h-auto [&_svg]:w-full" role="img" aria-label={t("ticket_show_at_door")} dangerouslySetInnerHTML={{ __html: qr }} />
           ) : pending ? (
@@ -151,8 +151,8 @@ async function TicketView({ params }: { params: PageProps<"/[locale]/ticket/[cod
           {showQr && <p className="text-xs text-muted-foreground">{t("ticket_show_at_door")}</p>}
         </section>
 
-        <section className="space-y-6 p-6 sm:p-8">
-          <dl className="grid gap-4 sm:grid-cols-2">
+        <section className="min-w-0 space-y-6 p-6 sm:p-8">
+          <dl className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-[repeat(2,minmax(0,1fr))]">
             <Fact icon={CalendarDays} label={t("field_date")} value={formatRange(c.startsAt, c.endsAt, locale, c.timezone)} />
             <Fact icon={Clock} label={t("field_time")} value={`${formatTime(c.startsAt, locale, c.timezone)} – ${formatTime(c.endsAt, locale, c.timezone)}`} />
             <Fact icon={MapPin} label={t("venue")} value={place || t("online_event")} wide />
@@ -214,11 +214,11 @@ async function TicketView({ params }: { params: PageProps<"/[locale]/ticket/[cod
 
 function Fact({ icon: Icon, label, value, wide }: { icon: typeof Clock; label: string; value: string; wide?: boolean }) {
   return (
-    <div className={wide ? "sm:col-span-2" : undefined}>
+    <div className={wide ? "min-w-0 sm:col-span-2" : "min-w-0"}>
       <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         <Icon className="size-3.5 text-primary" aria-hidden /> {label}
       </dt>
-      <dd className="mt-1 break-words font-semibold">{value}</dd>
+      <dd className="mt-1 break-words font-semibold [overflow-wrap:anywhere]">{value}</dd>
     </div>
   );
 }

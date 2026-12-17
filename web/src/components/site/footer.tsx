@@ -21,24 +21,24 @@ export function Footer() {
         </div>
         <nav aria-label={t("footer_explore")} className="space-y-3 text-sm">
           <p className="font-semibold">{t("footer_explore")}</p>
-          <ul className="space-y-2 text-muted-foreground">
+          <ul className="text-muted-foreground">
             <li>
-              <Link className="hover:text-foreground" href="/conferences">
+              <Link className="inline-block py-1 hover:text-foreground" href="/conferences">
                 {t("nav_conferences")}
               </Link>
             </li>
             <li>
-              <Link className="hover:text-foreground" href="/about">
+              <Link className="inline-block py-1 hover:text-foreground" href="/about">
                 {t("nav_about")}
               </Link>
             </li>
             <li>
-              <Link className="hover:text-foreground" href="/help">
+              <Link className="inline-block py-1 hover:text-foreground" href="/help">
                 {t("support_title")}
               </Link>
             </li>
             <li>
-              <Link className="hover:text-foreground" href="/contact">
+              <Link className="inline-block py-1 hover:text-foreground" href="/contact">
                 {t("nav_contact")}
               </Link>
             </li>
@@ -46,14 +46,14 @@ export function Footer() {
         </nav>
         <nav aria-label={t("footer_legal")} className="space-y-3 text-sm">
           <p className="font-semibold">{t("footer_legal")}</p>
-          <ul className="space-y-2 text-muted-foreground">
+          <ul className="text-muted-foreground">
             <li>
-              <Link className="hover:text-foreground" href="/privacy">
+              <Link className="inline-block py-1 hover:text-foreground" href="/privacy">
                 {t("nav_privacy")}
               </Link>
             </li>
             <li>
-              <Link className="hover:text-foreground" href="/terms">
+              <Link className="inline-block py-1 hover:text-foreground" href="/terms">
                 {t("nav_terms")}
               </Link>
             </li>
@@ -61,7 +61,7 @@ export function Footer() {
         </nav>
         <div className="space-y-3 text-sm">
           <p className="font-semibold">{t("footer_contact")}</p>
-          <a className="block break-all text-muted-foreground hover:text-foreground" href={`mailto:${CONTACT_EMAIL}`}>
+          <a className="block break-all py-0.5 text-muted-foreground hover:text-foreground" href={`mailto:${CONTACT_EMAIL}`}>
             {CONTACT_EMAIL}
           </a>
           <p className="text-muted-foreground">{t("footer_location")}</p>
@@ -73,7 +73,7 @@ export function Footer() {
           <span>
             © <CurrentYear /> ConferenceHub. {t("footer_rights")}
           </span>
-          <Link href="/about#creator" className="hover:text-foreground">
+          <Link href="/about#creator" className="inline-block py-1 hover:text-foreground">
             {t("footer_created_by", { name: CREATOR.name })}
           </Link>
         </div>

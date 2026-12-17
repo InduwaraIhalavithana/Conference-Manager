@@ -8,6 +8,7 @@ import { useQuery } from "urql";
 import { AdminOverviewQuery } from "@/components/admin/admin-queries";
 import { MeQuery } from "@/components/organizer/queries";
 import { Button } from "@/components/ui/button";
+import { ScrollStrip } from "@/components/ui/scroll-strip";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +64,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <p className="truncate text-xs text-white/75">{me.email}</p>
           </div>
         </div>
-        <nav aria-label={t("admin_area")} className="flex gap-1 overflow-x-auto lg:flex-col" data-tour="adm-nav">
+        <ScrollStrip aria-label={t("admin_area")} className="flex gap-1 lg:flex-col" data-tour="adm-nav">
           {NAV.map((item) => {
             const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
             return (
@@ -83,7 +84,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
-        </nav>
+        </ScrollStrip>
       </aside>
       <div className="min-w-0">
         {children}

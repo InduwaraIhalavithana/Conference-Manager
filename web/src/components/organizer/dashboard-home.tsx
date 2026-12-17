@@ -109,7 +109,7 @@ export function DashboardHome() {
       </dl>
 
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-        <section data-tour="dash-upcoming" aria-labelledby="upcoming-h" className="rounded-2xl border bg-card p-5">
+        <section data-tour="dash-upcoming" aria-labelledby="upcoming-h" className="flex flex-col rounded-2xl border bg-card p-5">
           <h2 id="upcoming-h" className="mb-4 text-lg font-bold">
             {t("upcoming_conferences")}
           </h2>
@@ -124,7 +124,7 @@ export function DashboardHome() {
             </div>
           )}
           {upcoming.length === 0 ? (
-            <div className="rounded-xl border border-dashed p-8 text-center">
+            <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed p-8 text-center">
               <p className="font-semibold">{t("no_upcoming_title")}</p>
               <p className="mt-1 text-sm text-muted-foreground">{t("no_upcoming_body")}</p>
             </div>
@@ -156,6 +156,15 @@ export function DashboardHome() {
                 );
               })}
             </ul>
+          )}
+          {upcoming.length > 0 && upcoming.length < 6 && (
+            // Fills what is left of the card when the notifications column beside it is taller.
+            <Link
+              href="/dashboard/conferences/new"
+              className="mt-3 flex min-h-20 flex-1 items-center justify-center gap-2 rounded-xl border border-dashed text-sm font-semibold text-muted-foreground transition hover:border-primary/50 hover:text-primary"
+            >
+              <Plus className="size-4" aria-hidden /> {t("new_conference")}
+            </Link>
           )}
         </section>
 

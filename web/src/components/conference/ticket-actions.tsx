@@ -81,8 +81,8 @@ function ConfirmForm({ ticketCode, body }: { ticketCode: string; body: string })
   }
 
   return (
-    <form onSubmit={submit} className="w-full max-w-[280px] space-y-3 text-left">
-      <p className="rounded-xl bg-warning/12 p-3 text-sm">{body}</p>
+    <form onSubmit={submit} className="w-full min-w-0 max-w-[280px] space-y-3 text-left">
+      <p className="rounded-xl bg-warning/12 p-3 text-sm [overflow-wrap:anywhere]">{body}</p>
       <Label htmlFor="ticket-code-input">{t("code_label")}</Label>
       <Input
         id="ticket-code-input"

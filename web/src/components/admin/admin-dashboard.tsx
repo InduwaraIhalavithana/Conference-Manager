@@ -106,12 +106,17 @@ export function AdminDashboard() {
       )}
       <div className="grid gap-6 xl:grid-cols-[1fr_1.1fr]">
         <SystemCard compact />
-        <section data-tour="adm-notes" aria-labelledby="admin-notes" className="rounded-2xl border bg-card">
+        <section data-tour="adm-notes" aria-labelledby="admin-notes" className="flex flex-col rounded-2xl border bg-card">
           <h2 id="admin-notes" className="border-b px-5 py-3 text-lg font-bold">
             {t("notifications")}
           </h2>
           {items.length === 0 ? (
-            <p className="p-8 text-center text-sm text-muted-foreground">{t("notifications_empty")}</p>
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center text-sm text-muted-foreground">
+              <span className="inline-flex size-14 items-center justify-center rounded-full bg-success/12 text-success">
+                <CheckCircle2 className="size-7" aria-hidden />
+              </span>
+              <p>{t("notifications_empty")}</p>
+            </div>
           ) : (
             <ul className="divide-y">
               {items.map((item) => (

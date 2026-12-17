@@ -7,6 +7,7 @@ import { useQuery } from "urql";
 
 import { MeQuery } from "@/components/organizer/queries";
 import { Avatar } from "@/components/site/account-menu";
+import { ScrollStrip } from "@/components/ui/scroll-strip";
 import type { MeQuery as MeQueryResult } from "@/graphql/generated/graphql";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { useWho } from "@/lib/session";
@@ -108,7 +109,7 @@ export function OrganizerShell({ children }: { children: ReactNode }) {
               </div>
             </div>
           )}
-          <nav aria-label={t("nav_my_dashboard")} className="flex gap-1 overflow-x-auto lg:flex-col">
+          <ScrollStrip aria-label={t("nav_my_dashboard")} className="flex gap-1 lg:flex-col">
             {NAV.map((item) => {
               const active = item.href === current;
               return (
@@ -125,7 +126,7 @@ export function OrganizerShell({ children }: { children: ReactNode }) {
                 </Link>
               );
             })}
-          </nav>
+          </ScrollStrip>
         </aside>
         <div className="min-w-0">
           {children}

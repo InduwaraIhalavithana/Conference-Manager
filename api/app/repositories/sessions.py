@@ -5,6 +5,7 @@ from datetime import datetime
 from beanie import PydanticObjectId
 from pymongo.results import UpdateResult
 
+from app.core.ids import parse_object_id
 from app.models import AuthSession, PasswordReset
 from app.models.common import utcnow
 
@@ -15,11 +16,8 @@ async def create_session(session: AuthSession) -> AuthSession:
 
 
 async def session_by_id(session_id: str) -> AuthSession | None:
-    try:
-        oid = PydanticObjectId(session_id)
-    except Exception:
-        return None
-    return await AuthSession.get(oid)
+    oid = parse_object_id(session_id)
+    return await AuthSession.get(oid) if oid else None
 
 
 async def rotate(session: AuthSession, *, old_jti: str, new_jti: str, expires_at: datetime) -> bool:
@@ -46,8 +44,9 @@ async def revoke(session: AuthSession, reason: str) -> None:
 
 async def revoke_all(subject_type: str, subject_id: PydanticObjectId, reason: str, *, keep: str | None = None) -> int:
     query: dict[str, object] = {"subject_type": subject_type, "subject_id": subject_id, "revoked_at": None}
-    if keep:
-        query["_id"] = {"$ne": PydanticObjectId(keep)}
+    keep_id = parse_object_id(keep) if keep else None
+    if keep_id:
+        query["_id"] = {"$ne": keep_id}
     result = await AuthSession.find(query).update({"$set": {"revoked_at": utcnow(), "revoked_reason": reason}})
     return result.modified_count if isinstance(result, UpdateResult) else 0
 

@@ -5,6 +5,21 @@ reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 
 ## v3 (in progress)
 
+### Docs and housekeeping (2026-12-17)
+- `docs/requirements.md`: the functional and non-functional requirements, each with the test or measurement behind it.
+- `docs/backup.md`, `scripts/backup.bat` and `scripts/restore.bat`: back up the database and the uploaded images, restore
+  into a test database and compare the document counts per collection. Tried on a scratch MongoDB.
+- A changed index definition no longer stops the API or worker from starting: only the conflicting index is dropped
+  (by name) and recreated, and a warning is logged; other indexes are left alone, and the API and worker may do it at
+  the same time. `uv run python -m scripts.migrate_indexes` does the same on purpose and lists what changed.
+- One helper (`app/core/ids.py`) turns text into a MongoDB id; it replaces eight copies of the same `try`/`except`.
+  A bad `keep` id in "sign out other devices" no longer raises.
+- A mistake in a GraphQL request (unknown field, bad enum value, number too large) is logged as one warning line
+  instead of an error with a traceback; real server errors keep their traceback.
+- `scripts/e2e_account.py` accepts any test admin address (the username comes from the address) and prints the database.
+- `web/tests/unit/client-address.test.ts` checks `client-address.cjs` and fails when the Next.js version changes, as
+  a reminder to rerun the rate-limit and live-stream tests.
+
 ### Shared UI pieces (2026-12-17)
 - New `Card`, `Progress`, `Select` and `Badge` in `web/src/components/ui` replace the copies written out page by page
   (59 card boxes, 5 progress bars, 10 selects, 21 status pills). The pages look the same as before (pixel-compared).

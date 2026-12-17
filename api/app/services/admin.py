@@ -6,10 +6,10 @@ from datetime import timedelta
 from typing import Literal
 
 from beanie import PydanticObjectId
-from bson.errors import InvalidId
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.errors import DomainError, ErrorCode
+from app.core.ids import parse_object_id
 from app.models import ActivityLog, ActorRef, Admin, Conference, ContactMessage, Feedback, Organizer
 from app.models.common import utcnow
 from app.repositories import accounts, messages, sessions, unit_of_work
@@ -34,10 +34,10 @@ def require_admin(viewer: Viewer | None) -> Admin:
 
 
 def _oid(value: str, what: str) -> PydanticObjectId:
-    try:
-        return PydanticObjectId(value)
-    except (InvalidId, TypeError, ValueError) as err:
-        raise DomainError(ErrorCode.NOT_FOUND, f"{what} not found") from err
+    oid = parse_object_id(value)
+    if oid is None:
+        raise DomainError(ErrorCode.NOT_FOUND, f"{what} not found")
+    return oid
 
 
 def _actor(admin: Admin) -> ActorRef:

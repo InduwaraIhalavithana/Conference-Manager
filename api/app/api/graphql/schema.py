@@ -1,5 +1,6 @@
 """The GraphQL schema, assembled from one Query/Mutation class per area, with the safety limits."""
 
+import logging
 from collections.abc import Callable
 
 import strawberry
@@ -12,6 +13,8 @@ from strawberry.extensions import (
     QueryDepthLimiter,
     SchemaExtension,
 )
+from strawberry.types import ExecutionContext
+from strawberry.utils.logging import StrawberryLogger
 
 from app.api.graphql.admin import AdminMutation, AdminQuery
 from app.api.graphql.analytics import AnalyticsQuery
@@ -60,6 +63,21 @@ def _is_internal(error: GraphQLError) -> bool:
     return error.original_error is not None and not isinstance(error.original_error, GraphQLError)
 
 
+_refused_log = logging.getLogger("strawberry.execution")
+
+
+class Schema(strawberry.Schema):
+    """Logs a mistake in the request (unknown field, bad enum value, number too large) as one warning line, and
+    keeps the full traceback for the unexpected errors, so those are easy to find."""
+
+    def process_errors(self, errors: list[GraphQLError], execution_context: ExecutionContext | None = None) -> None:
+        for error in errors:
+            if _is_internal(error):
+                StrawberryLogger.error(error, execution_context)
+            else:
+                _refused_log.warning("Request refused: %s", error.message)
+
+
 def build_schema(production: bool) -> strawberry.Schema:
     # Factories, so each request gets fresh extension instances.
     extensions: list[Callable[[], SchemaExtension] | type[SchemaExtension]] = [
@@ -73,4 +91,4 @@ def build_schema(production: bool) -> strawberry.Schema:
     ]
     if production:
         extensions.append(DisableIntrospection)
-    return strawberry.Schema(query=Query, mutation=Mutation, extensions=extensions)
+    return Schema(query=Query, mutation=Mutation, extensions=extensions)

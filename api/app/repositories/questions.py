@@ -5,6 +5,7 @@ from typing import Any
 from beanie import PydanticObjectId
 from pymongo import ReturnDocument
 
+from app.core.ids import parse_object_id
 from app.models import Question
 from app.models.common import utcnow
 from app.models.question import QuestionStatus
@@ -20,11 +21,8 @@ async def insert(question: Question) -> Question:
 
 
 async def by_id(question_id: str) -> Question | None:
-    try:
-        oid = PydanticObjectId(question_id)
-    except Exception:
-        return None
-    return await Question.get(oid)
+    oid = parse_object_id(question_id)
+    return await Question.get(oid) if oid else None
 
 
 async def for_session(conference_id: PydanticObjectId, session_id: str, include_hidden: bool) -> list[Question]:

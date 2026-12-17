@@ -7,6 +7,7 @@ from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from app.core.codes import EmailCode
+from app.core.ids import parse_object_id
 from app.models import Admin, Organizer
 from app.models.common import utcnow
 
@@ -20,11 +21,8 @@ def normalise_email(email: str) -> str:
 
 
 async def organizer_by_id(organizer_id: PydanticObjectId | str) -> Organizer | None:
-    try:
-        oid = PydanticObjectId(organizer_id)
-    except Exception:
-        return None
-    return await Organizer.get(oid)
+    oid = parse_object_id(organizer_id)
+    return await Organizer.get(oid) if oid else None
 
 
 async def organizers_by_ids(ids: list[PydanticObjectId]) -> list[Organizer]:
@@ -67,11 +65,8 @@ async def delete_unverified_before(cutoff: datetime) -> int:
 
 
 async def admin_by_id(admin_id: PydanticObjectId | str) -> Admin | None:
-    try:
-        oid = PydanticObjectId(admin_id)
-    except Exception:
-        return None
-    return await Admin.get(oid)
+    oid = parse_object_id(admin_id)
+    return await Admin.get(oid) if oid else None
 
 
 async def admin_by_login(identifier: str) -> Admin | None:

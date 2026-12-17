@@ -8,6 +8,7 @@ admin account is never touched. Run with `uv run python -m scripts.e2e_account`.
 
 import asyncio
 import os
+import re
 import sys
 from datetime import UTC, datetime
 
@@ -31,6 +32,7 @@ async def main() -> int:
         print("Use an example.com/.org/.net address: they are never emailed.", file=sys.stderr)
         return 1
 
+    print(f"Database: {settings.mongo_db}")
     await db.connect(settings.mongo_url, settings.mongo_db)
     try:
         organizer = await Organizer.find_one({"email": email})
@@ -54,7 +56,9 @@ async def main() -> int:
                 return 1
             admin = await Admin.find_one({"email": admin_email})
             if admin is None:
-                admin = Admin(username="e2e-admin", email=admin_email, password_hash="")
+                # "e2e.admin@..." gives "e2e-admin"; another address gets its own name (usernames are unique).
+                username = re.sub(r"[^a-z0-9]+", "-", admin_email.split("@")[0]).strip("-")
+                admin = Admin(username=username, email=admin_email, password_hash="")
             admin.password_hash = hash_password(admin_password)
             await admin.save()
             print(f"Test admin ready: {admin_email}")

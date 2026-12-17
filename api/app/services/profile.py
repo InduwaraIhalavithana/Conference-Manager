@@ -4,10 +4,10 @@ from dataclasses import dataclass
 from typing import Literal
 
 from beanie import PydanticObjectId
-from bson.errors import InvalidId
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.errors import DomainError, ErrorCode
+from app.core.ids import parse_object_id
 from app.models import ActorRef, Notification, Organizer
 from app.models.common import Lang, LocalizedText, utcnow
 from app.repositories import accounts, messages, sessions
@@ -108,10 +108,10 @@ class NotificationPage:
 
 
 def _object_id(value: str, field: str) -> PydanticObjectId:
-    try:
-        return PydanticObjectId(value)
-    except (InvalidId, TypeError, ValueError) as err:
-        raise DomainError(ErrorCode.VALIDATION, "Not a valid id", field=field) from err
+    oid = parse_object_id(value)
+    if oid is None:
+        raise DomainError(ErrorCode.VALIDATION, "Not a valid id", field=field)
+    return oid
 
 
 async def notifications(

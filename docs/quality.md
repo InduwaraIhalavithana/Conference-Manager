@@ -41,3 +41,29 @@ Summing the conference counters instead would be faster but would trust the coun
 C2-M7). The build cost 0.34 s extra on the 283k copy (start-up 725 ms against 384 ms), and the second start took
 56 ms. MongoDB 7 builds indexes without blocking reads or writes, but the API waits for the build before it serves.
 The live database has no registrations yet, so it is instant there.
+
+## Lighthouse on this computer (2026-12-17, audit item Low 19)
+
+The audit could not run Lighthouse here: it was pointed at the Chromium that Playwright downloads, which fails to start
+under Lighthouse's launcher ("spawn UNKNOWN"). The installed Chrome works. From a copy of `web/` that is built
+and running (`npm run build`, then `npm start`), with the same command CI uses:
+
+```powershell
+$env:CHROME_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+npx -y @lhci/cli@0.14.0 autorun
+```
+
+`web/lighthouserc.json` lists pages on port 8100 (the live site); to measure a scratch copy on another port, change the
+port in a copy of that file, not in the repository. Each of the 5 pages is run 3 times (about 15 minutes in all); the
+run must not share the machine with a test run, or the performance score drops.
+
+**Result on the production build, desktop preset, median of 3 runs** (a scratch copy on port 8110 with sample data;
+the assertions of `lighthouserc.json` all passed):
+
+| Page | Performance | Accessibility | Best practices | SEO |
+| --- | --- | --- | --- | --- |
+| `/en` | 95 | 100 | 100 | 100 |
+| `/en/conferences` | 97 | 100 | 100 | 100 |
+| `/en/c/spike-colombo-tech-summit` | 96 | 100 | 100 | 92 |
+| `/si/about` | 97 | 100 | 100 | 100 |
+| `/ta/contact` | 97 | 100 | 100 | 100 |

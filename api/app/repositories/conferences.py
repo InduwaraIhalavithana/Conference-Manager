@@ -9,6 +9,7 @@ from beanie.odm.utils.encoder import Encoder
 from pymongo.errors import DuplicateKeyError
 from pymongo.results import UpdateResult
 
+from app.core.ids import parse_object_id
 from app.models import Conference
 from app.models.common import utcnow
 from app.repositories.conference_search import (
@@ -50,11 +51,8 @@ def use_search_backend(backend: SearchBackend) -> None:
 
 
 async def by_id(conference_id: str | PydanticObjectId) -> Conference | None:
-    try:
-        oid = PydanticObjectId(conference_id)
-    except Exception:
-        return None
-    return await Conference.get(oid)
+    oid = parse_object_id(conference_id)
+    return await Conference.get(oid) if oid else None
 
 
 async def by_slug(slug: str) -> Conference | None:

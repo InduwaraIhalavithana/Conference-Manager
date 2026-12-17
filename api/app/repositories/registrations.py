@@ -15,6 +15,7 @@ from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from app.core.codes import EmailCode
+from app.core.ids import parse_object_id
 from app.models import CheckInEvent, Conference, Registration
 from app.models.common import utcnow
 from app.models.registration import CheckInMeta, RegistrationStatus
@@ -94,11 +95,8 @@ async def set_fields(
 
 
 async def by_id(registration_id: str | PydanticObjectId, session: Session | None = None) -> Registration | None:
-    try:
-        oid = PydanticObjectId(registration_id)
-    except Exception:
-        return None
-    return await Registration.find_one({"_id": oid}, session=session)
+    oid = parse_object_id(registration_id)
+    return await Registration.find_one({"_id": oid}, session=session) if oid else None
 
 
 async def by_ticket(code: str) -> Registration | None:

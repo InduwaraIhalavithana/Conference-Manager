@@ -69,6 +69,8 @@ class Registration(Document):
             ),
             IndexModel([("conference_id", ASCENDING), ("status", ASCENDING), ("created_at", ASCENDING)]),
             IndexModel([("status", ASCENDING), ("hold_expires_at", ASCENDING)]),
+            # "Sign-ups this week" on the home page and the admin overview: counted from the index alone.
+            IndexModel([("created_at", ASCENDING), ("active", ASCENDING)], name="created_at_active"),
         ]
 
     @property

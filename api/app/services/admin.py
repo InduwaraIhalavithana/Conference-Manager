@@ -1,7 +1,7 @@
 """The admin area's rules: platform numbers, organizer accounts, hiding conferences, the contact inbox,
 organizer feedback and the activity log. Every action is admin-only and written to the activity log."""
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import timedelta
 from typing import Literal
 
@@ -16,11 +16,13 @@ from app.repositories import accounts, messages, sessions, unit_of_work
 from app.repositories import admin as repo
 from app.repositories import conferences as conference_repo
 from app.repositories.unit_of_work import Session
-from app.services import email, ratelimit, registrations
+from app.services import cache, email, ratelimit, registrations
 from app.services.auth import Viewer, validate
 
 MAX_PAGE = 100
 FEEDBACK = ratelimit.Limit("feedback", 10, window_seconds=3600)
+OVERVIEW_CACHE = "admin_overview"
+OVERVIEW_CACHE_SECONDS = 30
 
 
 def require_admin(viewer: Viewer | None) -> Admin:
@@ -72,22 +74,34 @@ class Overview:
 
 
 async def overview(viewer: Viewer | None) -> Overview:
+    """Cached for 30 seconds (counting every registration is the slow part at scale); admin actions drop the cache."""
     require_admin(viewer)
+    return Overview(**await cache.remember(OVERVIEW_CACHE, OVERVIEW_CACHE_SECONDS, _count_overview))
+
+
+async def _changed() -> None:
+    """Call after an admin action that moves a number on the overview."""
+    await cache.forget(OVERVIEW_CACHE)
+
+
+async def _count_overview() -> dict[str, int]:
     now = utcnow()
     orgs = await repo.organizer_counts()
     confs = await repo.conference_counts(now)
-    return Overview(
-        organizers_active=orgs["active"],
-        organizers_suspended=orgs["suspended"],
-        organizers_unverified=orgs["unverified"],
-        conferences_upcoming=confs["upcoming"],
-        conferences_drafts=confs["drafts"],
-        conferences_cancelled=confs["cancelled"],
-        conferences_hidden=confs["hidden"],
-        registrations_active=await repo.active_registrations(),
-        registrations_week=await repo.registrations_since(now - timedelta(days=7)),
-        contacts_open=await repo.open_contacts(),
-        feedback_open=await repo.open_feedback(),
+    return asdict(
+        Overview(
+            organizers_active=orgs["active"],
+            organizers_suspended=orgs["suspended"],
+            organizers_unverified=orgs["unverified"],
+            conferences_upcoming=confs["upcoming"],
+            conferences_drafts=confs["drafts"],
+            conferences_cancelled=confs["cancelled"],
+            conferences_hidden=confs["hidden"],
+            registrations_active=await repo.active_registrations(),
+            registrations_week=await repo.registrations_since(now - timedelta(days=7)),
+            contacts_open=await repo.open_contacts(),
+            feedback_open=await repo.open_feedback(),
+        )
     )
 
 
@@ -131,6 +145,7 @@ async def suspend(viewer: Viewer | None, organizer_id: str) -> Organizer:
         await sessions.revoke_all("organizer", organizer.id, "suspended")
         hidden = await repo.set_hidden_for_organizer(organizer.id, True)
         await messages.log_activity(_actor(admin), "suspend_organizer", organizer.email, {"hidden": hidden})
+        await _changed()
     return organizer
 
 
@@ -144,6 +159,7 @@ async def restore(viewer: Viewer | None, organizer_id: str) -> Organizer:
         shown = await repo.set_hidden_for_organizer(organizer.id, False)
         await messages.notify([ActorRef(type="organizer", id=organizer.id)], "account_restored", {}, "/dashboard")
         await messages.log_activity(_actor(admin), "restore_organizer", organizer.email, {"shown": shown})
+        await _changed()
     return organizer
 
 
@@ -170,6 +186,7 @@ async def delete_organizer(viewer: Viewer | None, organizer_id: str) -> dict[str
     removed = await unit_of_work.run(work)
     removed["checkins"] = await repo.delete_checkins(ids)
     await messages.log_activity(_actor(admin), "delete_organizer", organizer.email, removed)
+    await _changed()
     for conference, people in notices:
         await registrations.send_conference_cancelled(conference, people)
     return removed
@@ -216,6 +233,7 @@ async def set_hidden(viewer: Viewer | None, conference_id: str, hidden: bool) ->
             f"/dashboard/conferences/{conference.id}",
         )
     await messages.log_activity(_actor(admin), "hide_conference" if hidden else "show_conference", conference.slug)
+    await _changed()
     return conference
 
 
@@ -254,6 +272,7 @@ async def set_contact_resolved(viewer: Viewer | None, message_id: str, resolved:
     found.resolved_at = utcnow() if resolved else None
     await found.save()
     await messages.log_activity(_actor(admin), "resolve_contact" if resolved else "reopen_contact", found.email)
+    await _changed()
     return found
 
 
@@ -272,6 +291,7 @@ async def reply_to_contact(viewer: Viewer | None, message_id: str, text: str) ->
     found.resolved_at = utcnow()
     await found.save()
     await messages.log_activity(_actor(admin), "reply_contact", found.email)
+    await _changed()
     return found
 
 
@@ -302,6 +322,7 @@ async def submit_feedback(viewer: Viewer | None, subject: str, message: str) -> 
         admins, "new_feedback", {"organizer": organizer.full_name, "subject": body.subject}, "/admin/feedback"
     )
     await messages.log_activity(ActorRef(type="organizer", id=organizer.id), "send_feedback", body.subject)
+    await _changed()
     return item
 
 
@@ -355,6 +376,7 @@ async def reply_to_feedback(viewer: Viewer | None, feedback_id: str, text: str) 
             )
         )
     await messages.log_activity(_actor(admin), "reply_feedback", item.subject)
+    await _changed()
     return item
 
 
@@ -366,6 +388,7 @@ async def close_feedback(viewer: Viewer | None, feedback_id: str) -> Feedback:
     item.status = "closed"
     await item.save()
     await messages.log_activity(_actor(admin), "close_feedback", item.subject)
+    await _changed()
     return item
 
 

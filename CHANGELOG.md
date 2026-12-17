@@ -5,6 +5,11 @@ reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 
 ## v3 (in progress)
 
+### Speed at scale (2026-12-17)
+- The admin overview and the home page figures no longer scan every registration on each call: a new index on
+  `registrations (created_at, active)`, a 30 s cache for the admin overview, and a lock so that when the home page
+  cache expires only one request recomputes it. Measurements in `docs/quality.md`.
+
 ### Public-page restyle (2026-12-13)
 - A shorter home page: search, topics and live figures at the top, upcoming conferences as rows beside the cities,
   and one strip for organizers in place of the feature and step cards.

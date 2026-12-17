@@ -7,6 +7,8 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from beanie import PydanticObjectId
+
 from app.models import CheckInEvent, Conference, Notification, Registration
 from app.repositories import conferences as conference_repo
 from app.repositories import registrations as repo
@@ -438,3 +440,22 @@ async def test_organizer_hears_about_full_cancelled_and_promoted(api: Api, other
     assert (await kinds())[-2:] == ["attendee_cancelled", "waitlist_promoted"]
     promoted = await Notification.find_one({"kind": "waitlist_promoted", "params.name": "Kasun Perera"})
     assert promoted is not None and promoted.params["title"]
+
+
+async def test_a_large_backlog_of_expired_holds_clears_in_one_run(api: Api) -> None:
+    await sign_in_organizer(api)
+    conf = await conference(api, capacity=2000)
+    cid = PydanticObjectId(conf["id"])
+    past = datetime.now(UTC) - timedelta(minutes=1)
+    rows = [
+        Registration(
+            conference_id=cid, name="Backlog", email=f"backlog{n}@example.com", status="held", hold_expires_at=past
+        ).model_dump(by_alias=True, exclude={"id", "revision_id"})
+        for n in range(1100)
+    ]
+    await Registration.get_pymongo_collection().insert_many(rows)
+    await Conference.get_pymongo_collection().update_one({"_id": cid}, {"$inc": {"counters.registered": 1100}})
+    await no_drift(conf["id"])
+    assert await service.release_expired_holds() == 1100
+    assert await Registration.find({"conference_id": cid, "status": "held"}).count() == 0
+    await no_drift(conf["id"])

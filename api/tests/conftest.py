@@ -34,6 +34,14 @@ from app.db import redis as redis_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.services import email  # noqa: E402
 
+# Refuse to run against anything but a throw-away database: environment variables beat api/.env, but a
+# wrong MONGO_DB or REDIS_PREFIX set later (or a changed override above) must never reach real data.
+_settings = get_settings()
+if not _settings.mongo_db.startswith("cm_test_") or not _settings.redis_prefix.startswith("cm_test_"):
+    raise RuntimeError(
+        f"Refusing to run tests on {_settings.mongo_db!r} / {_settings.redis_prefix!r}: not a test database"
+    )
+
 ADMIN_PASSWORD = os.environ["ADMIN_INITIAL_PASSWORD"]
 OUTBOX = email.MemoryEmailSender()
 email.use_sender(OUTBOX)

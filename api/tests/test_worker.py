@@ -14,7 +14,7 @@ from arq import Retry
 from app import worker
 from app.core.email_text import TEXT
 from app.db import queue
-from app.models import Notification, Organizer
+from app.models import Conference, Notification, Organizer
 from app.repositories import conferences as conference_repo
 from app.repositories import registrations as registration_repo
 from app.services import email, jobs, registrations, uploads
@@ -237,6 +237,24 @@ async def test_unused_uploads_are_deleted_after_a_day(api: Api) -> None:
     assert await jobs.delete_orphan_uploads() >= 1
     assert path(used["url"]).exists() and path(just_now["url"]).exists()
     assert not path(abandoned["url"]).exists()
+
+
+async def test_orphan_cleanup_reads_each_collection_once_not_once_per_image(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await sign_in_organizer(api)
+    names = [(await upload(api, "cover", image_bytes()))[1]["url"] for _ in range(4)]
+    old = time.time() - 2 * 24 * 3600
+    for url in names:
+        os.utime(uploads.upload_root() / url.removeprefix("/uploads/"), (old, old))
+
+    def one_query_per_image(*_: object, **__: object) -> None:
+        raise AssertionError("one collection query per image")
+
+    monkeypatch.setattr(Conference, "find_one", one_query_per_image)
+    monkeypatch.setattr(Organizer, "find", one_query_per_image)
+    assert await jobs.delete_orphan_uploads() >= 4
+    assert not any((uploads.upload_root() / u.removeprefix("/uploads/")).exists() for u in names)
 
 
 # ── Calendar and CSV ─────────────────────────────────────────────────────────────────────────────────

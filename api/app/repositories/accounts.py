@@ -94,8 +94,10 @@ async def save_admin(admin: Admin) -> None:
     await admin.save()
 
 
-async def avatar_in_use(url: str) -> bool:
-    return await Organizer.find({"avatar_url": url}).count() > 0
+async def avatar_urls() -> set[str]:
+    """Every avatar an organizer uses, in one query."""
+    cursor = Organizer.get_pymongo_collection().find({"avatar_url": {"$ne": None}}, {"avatar_url": 1})
+    return {doc["avatar_url"] async for doc in cursor}
 
 
 async def all_admin_ids() -> list[PydanticObjectId]:

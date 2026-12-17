@@ -34,6 +34,8 @@ from app.services.auth import Viewer, validate
 log = get_logger("registrations")
 CONFIRM_PURPOSE = "confirm"
 MAX_PAGE = 100
+HOLD_BATCH = 500  # holds released per query ...
+MAX_HOLD_BATCHES = 20  # ... and queries per run (10,000 holds every 10 minutes)
 
 REGISTER = ratelimit.Limit("attendee_register", 10)
 CONFIRM = ratelimit.Limit("attendee_confirm", 10)
@@ -398,11 +400,18 @@ async def release_expired_holds(now: datetime | None = None) -> int:
     """Unconfirmed seats and waitlist places past their hold time are released; freed seats go to the waitlist."""
     released = 0
     touched: set[PydanticObjectId] = set()
-    for registration in await repo.expired_holds(now or utcnow()):
-        if await _leave(registration, "released", None):
-            released += 1
-            if registration.has_seat:
-                touched.add(registration.conference_id)
+    moment = now or utcnow()
+    for _ in range(MAX_HOLD_BATCHES):  # a big backlog clears in one run; released rows leave the query
+        batch = await repo.expired_holds(moment, HOLD_BATCH)
+        freed = 0
+        for registration in batch:
+            if await _leave(registration, "released", None):
+                freed += 1
+                if registration.has_seat:
+                    touched.add(registration.conference_id)
+        released += freed
+        if freed == 0 or len(batch) < HOLD_BATCH:
+            break
     for conference_id in touched:
         await promote_waitlist(conference_id)
     return released
@@ -453,12 +462,20 @@ async def send_reminders_now(viewer: Viewer | None, conference_id: str) -> int:
     return await send_reminders(conference)
 
 
-async def notify_conference_cancelled(conference: Conference) -> int:
-    """Email everyone with an active registration that the conference is cancelled."""
+async def active_attendees(conference: Conference) -> list[Registration]:
     assert conference.id is not None
-    people = await repo.active_for_conference(conference.id)
+    return await repo.active_for_conference(conference.id)
+
+
+async def send_conference_cancelled(conference: Conference, people: list[Registration]) -> None:
     for registration in people:
         await _send(registration, conference, "conference_cancelled")
+
+
+async def notify_conference_cancelled(conference: Conference) -> int:
+    """Email everyone with an active registration that the conference is cancelled."""
+    people = await active_attendees(conference)
+    await send_conference_cancelled(conference, people)
     return len(people)
 
 

@@ -3,9 +3,22 @@ log and the System card."""
 
 from typing import Any
 
-from app.models import Conference, ContactMessage, Notification, Organizer, Registration
+import pytest
+
+from app.models import (
+    CheckInEvent,
+    Conference,
+    ContactMessage,
+    Notification,
+    Organizer,
+    Question,
+    Registration,
+    SessionRating,
+)
+from app.models.registration import CheckInMeta
 from app.services import system
 from tests.conftest import ADMIN_PASSWORD, OUTBOX, Api, sign_in_organizer
+from tests.test_feedback import with_sessions
 from tests.test_registrations import conference, confirmed
 
 ADMIN_LOGIN = "mutation($e: String!, $p: String!) { adminLogin(email: $e, password: $p) { __typename } }"
@@ -111,6 +124,74 @@ async def test_deleting_an_organizer_removes_their_data_and_tells_attendees(api:
     assert await Organizer.find_one({"email": email}) is None
     assert await Registration.find({"email": attendee}).count() == 0
     assert OUTBOX.last_to(attendee, "conference_cancelled")
+
+
+async def _leave_traces(api: Api, other_api: Api, label: str) -> tuple[str, str, list[Any]]:
+    """An organizer with a conference that has an attendee, a question, a session rating and a check-in.
+    Returns (organizer email, attendee email, conference id as ObjectId list)."""
+    email = await sign_in_organizer(api, label)
+    conf = await conference(api, capacity=5)
+    attendee = f"{label.lower()}.attendee@example.com"
+    await confirmed(other_api, conf["slug"], attendee)
+    registration = await Registration.find_one({"email": attendee})
+    assert registration is not None and registration.id is not None
+    _, session_id = await with_sessions(conf["id"])
+    await Question(
+        conference_id=registration.conference_id, session_id=session_id, registration_id=registration.id,
+        author_name="Nimal", text="Will the slides be shared?",
+    ).insert()  # fmt: skip
+    await SessionRating(
+        conference_id=registration.conference_id, registration_id=registration.id, session_id=session_id, score=5
+    ).insert()
+    await CheckInEvent(
+        meta=CheckInMeta(conference_id=registration.conference_id), registration_id=registration.id
+    ).insert()
+    return email, attendee, [registration.conference_id]
+
+
+async def _rows_for(ids: list[Any]) -> dict[str, int]:
+    return {
+        "questions": await Question.find({"conference_id": {"$in": ids}}).count(),
+        "ratings": await SessionRating.find({"conference_id": {"$in": ids}}).count(),
+        "registrations": await Registration.find({"conference_id": {"$in": ids}}).count(),
+        "checkins": await CheckInEvent.find({"meta.conference_id": {"$in": ids}}).count(),
+        "conferences": await Conference.find({"_id": {"$in": ids}}).count(),
+    }
+
+
+async def test_deleting_an_organizer_leaves_no_row_for_their_conferences(api: Api, other_api: Api) -> None:
+    email, _, ids = await _leave_traces(api, other_api, "Thorough")
+    assert await _rows_for(ids) == {"questions": 1, "ratings": 1, "registrations": 1, "checkins": 1, "conferences": 1}
+    await sign_in_admin(other_api)
+    assert (await other_api.gql(DELETE, {"id": await organizer_id(email)}))["data"]["deleteOrganizer"][
+        "__typename"
+    ] == "Removed"
+    assert await _rows_for(ids) == {"questions": 0, "ratings": 0, "registrations": 0, "checkins": 0, "conferences": 0}
+
+
+async def test_a_failed_organizer_delete_removes_nothing_and_emails_nobody(
+    api: Api, other_api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    email, attendee, ids = await _leave_traces(api, other_api, "Halfway")
+    await sign_in_admin(other_api)
+    calls: list[str] = []
+
+    class Failing:  # stands in for the collection that is deleted third
+        @staticmethod
+        def find(*_: Any, **__: Any) -> "Failing":
+            return Failing()
+
+        async def delete(self, **_: Any) -> None:
+            calls.append("registrations")
+            raise RuntimeError("disk full")
+
+    monkeypatch.setattr("app.repositories.admin.Registration", Failing)
+    res = await other_api.gql(DELETE, {"id": await organizer_id(email)})
+    monkeypatch.undo()
+    assert calls and res.get("errors")  # the delete really reached the third step and failed
+    assert await _rows_for(ids) == {"questions": 1, "ratings": 1, "registrations": 1, "checkins": 1, "conferences": 1}
+    assert await Organizer.find_one({"email": email}) is not None
+    assert not [m for m in OUTBOX.outbox if m.to == attendee and m.kind == "conference_cancelled"]
 
 
 async def test_contact_inbox_reply_is_emailed(api: Api, other_api: Api) -> None:

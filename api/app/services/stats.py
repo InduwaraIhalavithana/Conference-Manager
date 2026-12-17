@@ -1,11 +1,10 @@
 """Public platform numbers (home page). Cached in Redis for a minute so busy home pages stay cheap."""
 
-import json
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 
-from app.db import redis
 from app.repositories import stats
+from app.services import cache
 
 CACHE_SECONDS = 60
 
@@ -23,10 +22,10 @@ class PlatformStats:
 
 
 async def platform_stats() -> PlatformStats:
-    key = redis.key("cache", "platform_stats")
-    cached = await redis.client().get(key)
-    if cached:
-        return PlatformStats(**json.loads(cached))
+    return PlatformStats(**await cache.remember("platform_stats", CACHE_SECONDS, _compute))
+
+
+async def _compute() -> dict[str, int]:
     now = datetime.now(UTC)
     numbers = await stats.conference_numbers(now)
     result = PlatformStats(
@@ -39,8 +38,7 @@ async def platform_stats() -> PlatformStats:
         organizers=await stats.verified_organizers(),
         registrations_this_week=await stats.registrations_since(now - timedelta(days=7)),
     )
-    await redis.client().set(key, json.dumps(asdict(result)), ex=CACHE_SECONDS)
-    return result
+    return asdict(result)
 
 
 async def upcoming_categories() -> list[tuple[str, int]]:

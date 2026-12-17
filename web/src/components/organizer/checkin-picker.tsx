@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatNumber, formatRange, localized } from "@/lib/format";
 
+import { Card } from "@/components/ui/card";
 /** /dashboard/check-in: choose which conference to check people in for (published and not over yet). */
 export function CheckInPicker() {
   const t = useTranslations();
@@ -27,7 +28,7 @@ export function CheckInPicker() {
         <p className="mt-1 text-muted-foreground">{t("ci_sub")}</p>
       </header>
 
-      <section aria-labelledby="pick-h" className="rounded-2xl border bg-card" data-tour="ci-pick">
+      <Card as="section" aria-labelledby="pick-h" data-tour="ci-pick">
         <h2 id="pick-h" className="border-b px-5 py-3 text-lg font-bold">
           {t("ci_pick")}
         </h2>
@@ -67,7 +68,7 @@ export function CheckInPicker() {
             ))}
           </ul>
         )}
-      </section>
+      </Card>
     </div>
   );
 }

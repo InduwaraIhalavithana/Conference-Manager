@@ -66,8 +66,8 @@ function Initials({ name, url, className, decorative }: { name: string; url?: st
     );
   }
   return url ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/api${url}`} alt="" className={cn("rounded-full object-cover", className)} />
+    // eslint-disable-next-line @next/next/no-img-element -- uploads are already re-encoded to WebP by the API and served from /api; next/image would need remote patterns and a local-address allowance for little gain
+    <img src={`/api${url}`} alt="" decoding="async" className={cn("rounded-full object-cover", className)} />
   ) : (
     <span className={cn("inline-flex items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 font-bold text-white", className)}>
       {letters || "?"}

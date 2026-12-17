@@ -17,6 +17,7 @@ import type { Locale } from "@/i18n/routing";
 import { errorMessage } from "@/lib/errors";
 import { localized } from "@/lib/format";
 
+import { Card } from "@/components/ui/card";
 type Conf = EditorConferenceFieldsFragment;
 type Speaker = Conf["speakers"][number];
 
@@ -41,10 +42,10 @@ export function SpeakersEditor({ conference: c, reload }: { conference: Conf; re
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2">
           {c.speakers.map((sp) => (
-            <li key={sp.id} className="flex items-center gap-3 rounded-2xl border bg-card p-3">
+            <Card as="li" key={sp.id} className="flex items-center gap-3 p-3">
               {sp.photoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={`/api${sp.photoUrl}`} alt="" className="size-14 rounded-full object-cover" />
+                // eslint-disable-next-line @next/next/no-img-element -- uploads are already re-encoded to WebP by the API and served from /api; next/image would need remote patterns and a local-address allowance for little gain
+                <img src={`/api${sp.photoUrl}`} alt="" loading="lazy" decoding="async" className="size-14 rounded-full object-cover" />
               ) : (
                 <span className="inline-flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-2 text-lg font-bold text-white">
                   {sp.name.slice(0, 1).toUpperCase()}
@@ -58,7 +59,7 @@ export function SpeakersEditor({ conference: c, reload }: { conference: Conf; re
               <Button variant="ghost" size="icon" aria-label={`${t("edit_speaker")}: ${sp.name}`} onClick={() => setEditing(sp)}>
                 <Pencil className="size-4" aria-hidden />
               </Button>
-            </li>
+            </Card>
           ))}
         </ul>
       )}

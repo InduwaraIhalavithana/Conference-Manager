@@ -573,7 +573,7 @@
   "my_conferences_sub": "Every conference you have created, published or in draft.",
   "n_active_suspended": "{active} active · {suspended} suspended",
   "n_checked_in": "{count} checked in",
-  "n_conferences": "{count} conferences",
+  "n_conferences": "{count, plural, one {# conference} other {# conferences}}",
   "n_last_30": "{count} in the last 30 days",
   "n_open_feedback": "{feedback} feedback · {contacts} contact messages open",
   "n_registered": "{count} registered",

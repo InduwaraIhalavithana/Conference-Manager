@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import type { ConferenceStatus } from "@/graphql/generated/graphql";
 import { type ImageKind, UPLOAD_MAX_MB, uploadErrorText, uploadImage } from "@/lib/upload";
 import { cn } from "@/lib/utils";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
 
 export type Texts = { en: string; si: string; ta: string };
 export const EMPTY_TEXTS: Texts = { en: "", si: "", ta: "" };
@@ -112,19 +113,18 @@ export function LocalizedField({
   );
 }
 
-const STATUS_STYLE: Record<string, string> = {
-  DRAFT: "bg-muted text-muted-foreground",
-  PUBLISHED: "bg-success/15 text-success",
-  CANCELLED: "bg-destructive/15 text-destructive",
-  ENDED: "bg-slate-500/15 text-slate-600 dark:text-slate-300",
-};
+const STATUS_TONE: Record<string, BadgeTone> = { DRAFT: "neutral", PUBLISHED: "success", CANCELLED: "danger", ENDED: "ended" };
 
 export function StatusBadge({ status, ended }: { status: ConferenceStatus; ended: boolean }) {
   const t = useTranslations();
   // ARCHIVED is in the data model but nothing sets it yet; it reads as ended.
   const key = (status === "PUBLISHED" && ended) || status === "ARCHIVED" ? "ENDED" : status;
   const label = { DRAFT: t("status_draft"), PUBLISHED: t("status_published"), CANCELLED: t("status_cancelled"), ENDED: t("status_ended") }[key];
-  return <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold", STATUS_STYLE[key])}>{label}</span>;
+  return (
+    <Badge tone={STATUS_TONE[key]} className="px-2.5">
+      {label}
+    </Badge>
+  );
 }
 
 /** Choose, replace or remove an image; it is uploaded straight away and `onChange` gets its address. */
@@ -173,8 +173,8 @@ export function ImagePicker({
         }}
       >
         {value ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/api${value}`} alt="" className="absolute inset-0 size-full object-cover" />
+          // eslint-disable-next-line @next/next/no-img-element -- uploads are already re-encoded to WebP by the API and served from /api; next/image would need remote patterns and a local-address allowance for little gain
+          <img src={`/api${value}`} alt="" decoding="async" className="absolute inset-0 size-full object-cover" />
         ) : (
           <ImagePlus className="size-8 text-muted-foreground" aria-hidden />
         )}

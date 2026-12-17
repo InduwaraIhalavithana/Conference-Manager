@@ -11,7 +11,7 @@ export function Footer() {
       <div data-footer-columns className="mx-auto grid max-w-page gap-10 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.5fr_1fr_1fr_1.5fr]">
         <div className="space-y-3">
           <p className="flex items-center gap-2.5 text-lg font-bold">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG: nothing for next/image to optimise */}
             <img src="/logo.svg" alt="" width={28} height={28} className="size-7 rounded-lg" />
             <span>
               Conference<span className="text-primary">Hub</span>

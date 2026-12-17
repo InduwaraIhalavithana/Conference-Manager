@@ -18,13 +18,13 @@ import { errorMessage } from "@/lib/errors";
 import { formatDay, localized } from "@/lib/format";
 import { dayAndTime, timeOf } from "@/lib/local-time";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
+import { Select } from "@/components/ui/select";
+
 
 type Conf = EditorConferenceFieldsFragment;
 type Session = Conf["sessions"][number];
 const KINDS: SessionKind[] = ["KEYNOTE", "TALK", "WORKSHOP", "PANEL", "BREAK"];
-const SELECT =
-  "h-11 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
-
 export function AgendaEditor({ conference: c, reload }: { conference: Conf; reload: () => void }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
@@ -36,7 +36,7 @@ export function AgendaEditor({ conference: c, reload }: { conference: Conf; relo
       {c.days.map((day, i) => {
         const sessions = c.sessions.filter((s) => s.day === day.date).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
         return (
-          <section key={day.date} className="rounded-2xl border bg-card p-5" aria-labelledby={`day-${day.date}`}>
+          <Card as="section" key={day.date} className="p-5" aria-labelledby={`day-${day.date}`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 id={`day-${day.date}`} className="text-lg font-bold">
@@ -76,7 +76,7 @@ export function AgendaEditor({ conference: c, reload }: { conference: Conf; relo
                 })}
               </ul>
             )}
-          </section>
+          </Card>
         );
       })}
       {editing && <SessionDialog conference={c} session={editing.session} day={editing.day} onClose={() => setEditing(null)} reload={reload} />}
@@ -135,7 +135,7 @@ function TracksEditor({ conference: c, reload }: { conference: Conf; reload: () 
   }
 
   return (
-    <section className="rounded-2xl border bg-card p-5" aria-labelledby="tracks-h">
+    <Card as="section" className="p-5" aria-labelledby="tracks-h">
       <h2 id="tracks-h" className="text-lg font-bold">
         {t("tracks")}
       </h2>
@@ -176,7 +176,7 @@ function TracksEditor({ conference: c, reload }: { conference: Conf; reload: () 
       <div className="mt-2">
         <ErrorNote error={error} />
       </div>
-    </section>
+    </Card>
   );
 }
 
@@ -240,24 +240,24 @@ function SessionDialog({ conference: c, session, day, onClose, reload }: { confe
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("field_kind")}>
               {(id) => (
-                <select id={id} value={kind} onChange={(e) => setKind(e.target.value as SessionKind)} className={SELECT}>
+                <Select id={id} value={kind} onChange={(e) => setKind(e.target.value as SessionKind)} className="w-full">
                   {KINDS.map((k) => (
                     <option key={k} value={k}>
                       {t(`kind_${k.toLowerCase()}`)}
                     </option>
                   ))}
-                </select>
+                </Select>
               )}
             </Field>
             <Field label={t("field_date")}>
               {(id) => (
-                <select id={id} value={sessionDay} onChange={(e) => setSessionDay(e.target.value)} className={SELECT}>
+                <Select id={id} value={sessionDay} onChange={(e) => setSessionDay(e.target.value)} className="w-full">
                   {c.days.map((d, i) => (
                     <option key={d.date} value={d.date}>
                       {t("day_n", { n: i + 1 })} · {formatDay(d.date, locale, "medium")}
                     </option>
                   ))}
-                </select>
+                </Select>
               )}
             </Field>
             <Field label={t("field_start_time")}>{(id) => <Input id={id} type="time" value={start} onChange={(e) => setStart(e.target.value)} required className="h-11" />}</Field>
@@ -267,14 +267,14 @@ function SessionDialog({ conference: c, session, day, onClose, reload }: { confe
             </Field>
             <Field label={t("tracks")}>
               {(id) => (
-                <select id={id} value={trackId} onChange={(e) => setTrackId(e.target.value)} className={SELECT}>
+                <Select id={id} value={trackId} onChange={(e) => setTrackId(e.target.value)} className="w-full">
                   <option value="">{t("no_track")}</option>
                   {c.tracks.map((tr) => (
                     <option key={tr.id} value={tr.id}>
                       {localized(tr.name, locale)}
                     </option>
                   ))}
-                </select>
+                </Select>
               )}
             </Field>
           </div>

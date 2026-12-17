@@ -18,6 +18,9 @@ import { errorMessage } from "@/lib/errors";
 import { formatNumber, formatTime, localized } from "@/lib/format";
 import { makeQrReader, ticketCodeFrom } from "@/lib/qr-scan";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+
 
 type Outcome =
   | { kind: "ok"; name: string }
@@ -328,7 +331,7 @@ export function CheckinDesk({ id }: { id: string }) {
       <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
         <div className="space-y-4">
           <Scanner onCode={onCode} disabled={Boolean(notOpen)} />
-          <form onSubmit={typed} className="space-y-1.5 rounded-2xl border bg-card p-4" data-tour="ci-typed">
+          <Card as="form" onSubmit={typed} className="space-y-1.5 p-4" data-tour="ci-typed">
             <Label htmlFor="ci-code">{t("ci_manual")}</Label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Input
@@ -349,12 +352,12 @@ export function CheckinDesk({ id }: { id: string }) {
             <p id="ci-code-hint" className="text-xs text-muted-foreground">
               {t("ci_manual_hint")}
             </p>
-          </form>
+          </Card>
         </div>
 
         <div className="space-y-4">
           <ResultCard outcome={outcome?.kind === "queued" && signedOut ? { ...outcome, reason: "signedOut" } : outcome} timezone={timezone} />
-          <section data-tour="ci-progress" aria-labelledby="ci-progress" className="rounded-2xl border bg-card p-5">
+          <Card as="section" data-tour="ci-progress" aria-labelledby="ci-progress" className="p-5">
             <h2 id="ci-progress" className="sr-only">
               {t("stat_checked_in")}
             </h2>
@@ -365,11 +368,9 @@ export function CheckinDesk({ id }: { id: string }) {
               </p>
               <p className="text-sm text-muted-foreground">{counts ? t("ci_progress", { pct, left: Math.max(0, counts.confirmed - counts.checkedIn) }) : ""}</p>
             </div>
-            <div className="mt-3 h-3 overflow-hidden rounded-full bg-muted" aria-hidden>
-              <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500" style={{ width: `${pct}%` }} />
-            </div>
-          </section>
-          <section data-tour="ci-recent" aria-labelledby="ci-recent" className="rounded-2xl border bg-card">
+            <Progress value={pct} tone="success" className="mt-3 h-3" />
+          </Card>
+          <Card as="section" data-tour="ci-recent" aria-labelledby="ci-recent">
             <h2 id="ci-recent" className="border-b px-5 py-3 font-bold">
               {t("ci_recent")}
             </h2>
@@ -387,7 +388,7 @@ export function CheckinDesk({ id }: { id: string }) {
                 ))}
               </ul>
             )}
-          </section>
+          </Card>
         </div>
       </div>
     </div>
@@ -463,7 +464,7 @@ function Scanner({ onCode, disabled }: { onCode: (code: string) => void; disable
   }, [on, onCode]);
 
   return (
-    <div className="overflow-hidden rounded-2xl border bg-card" data-tour="ci-scan">
+    <Card className="overflow-hidden" data-tour="ci-scan">
       <div className="relative flex aspect-video items-center justify-center bg-black">
         <video ref={video} className={cn("size-full object-cover", !on && "hidden")} muted playsInline aria-label={t("ci_scan")} />
         {on && <div className="pointer-events-none absolute inset-[18%] rounded-3xl border-4 border-white/80 shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" aria-hidden />}
@@ -475,6 +476,6 @@ function Scanner({ onCode, disabled }: { onCode: (code: string) => void; disable
           {on ? <CameraOff className="size-4" aria-hidden /> : <Camera className="size-4" aria-hidden />} {on ? t("ci_camera_off") : t("ci_camera_on")}
         </Button>
       </div>
-    </div>
+    </Card>
   );
 }

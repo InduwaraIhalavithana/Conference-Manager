@@ -14,11 +14,12 @@ import type { Locale } from "@/i18n/routing";
 import { errorMessage } from "@/lib/errors";
 import { formatTime, localized } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+
+import { Card } from "@/components/ui/card";
+import { Select } from "@/components/ui/select";
 
 const MAX = 300;
-const SELECT =
-  "h-11 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";
-
 /** /ticket/[code]/qa: a ticket holder asks questions in a session and upvotes others, live. */
 export function LiveQa({ ticketCode }: { ticketCode: string }) {
   const t = useTranslations();
@@ -64,7 +65,7 @@ export function LiveQa({ ticketCode }: { ticketCode: string }) {
       </header>
 
       {board.sessions.length === 0 ? (
-        <p className="rounded-2xl border bg-card p-6 text-center text-muted-foreground">{t("qa_no_sessions")}</p>
+        <Card as="p" className="p-6 text-center text-muted-foreground">{t("qa_no_sessions")}</Card>
       ) : (
         // Wide screens: choose and ask on the left (stays in view), the questions on the right.
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
@@ -73,13 +74,13 @@ export function LiveQa({ ticketCode }: { ticketCode: string }) {
               <label htmlFor={selectId} className="block text-sm font-medium">
                 {t("qa_session")}
               </label>
-              <select id={selectId} value={current ?? ""} onChange={(e) => setSessionId(e.target.value)} className={SELECT}>
+              <Select id={selectId} value={current ?? ""} onChange={(e) => setSessionId(e.target.value)} className="w-full">
                 {board.sessions.map((s) => (
                   <option key={s.id} value={s.id}>
                     {formatTime(s.startsAt, locale, board.timezone)} · {localized(s.title, locale)} ({s.questions})
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
             {board.open ? (
               current && <AskForm ticketCode={ticketCode} sessionId={current} onAsked={() => refetch({ requestPolicy: "network-only" })} />
@@ -93,7 +94,7 @@ export function LiveQa({ ticketCode }: { ticketCode: string }) {
               <span className="ml-1 text-sm font-normal text-muted-foreground">{t("qa_count", { count: board.questions.length })}</span>
             </h2>
             {board.questions.length === 0 ? (
-              <p className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">{t("qa_empty")}</p>
+              <Card as="p" className="p-6 text-center text-sm text-muted-foreground">{t("qa_empty")}</Card>
             ) : (
               <ul className="space-y-3">
                 {board.questions.map((q) => (
@@ -126,7 +127,7 @@ function AskForm({ ticketCode, sessionId, onAsked }: { ticketCode: string; sessi
   }
 
   return (
-    <form onSubmit={submit} className="space-y-2 rounded-2xl border bg-card p-4" data-tour="qa-ask">
+    <Card as="form" onSubmit={submit} className="space-y-2 p-4" data-tour="qa-ask">
       <label htmlFor="qa-text" className="text-sm font-medium">
         {t("qa_ask_label")}
       </label>
@@ -147,7 +148,7 @@ function AskForm({ ticketCode, sessionId, onAsked }: { ticketCode: string; sessi
         </Button>
       </div>
       <ErrorNote error={error} />
-    </form>
+    </Card>
   );
 }
 
@@ -164,7 +165,7 @@ function QuestionCard({ ticketCode, question: q, canVote }: { ticketCode: string
   }
 
   return (
-    <li className={cn("flex gap-3 rounded-2xl border bg-card p-4", answered && "opacity-75")}>
+    <Card as="li" className={cn("flex gap-3 p-4", answered && "opacity-75")}>
       <Button
         type="button"
         variant={q.votedByMe ? "default" : "outline"}
@@ -182,12 +183,12 @@ function QuestionCard({ ticketCode, question: q, canVote }: { ticketCode: string
         <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>{q.mine ? t("qa_you") : q.authorName}</span>
           {answered && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 font-semibold text-success">
+            <Badge tone="success">
               <CheckCircle2 className="size-3" aria-hidden /> {t("qa_answered")}
-            </span>
+            </Badge>
           )}
         </p>
       </div>
-    </li>
+    </Card>
   );
 }

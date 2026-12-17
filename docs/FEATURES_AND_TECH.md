@@ -80,7 +80,7 @@ and whether they are allowed.
 | **Tailwind CSS** | A styling system using short class names | Fast, consistent design: colours, spacing and dark mode come from one shared set of rules. |
 | **tw-animate-css** | Ready-made animations for Tailwind | The small fade and slide effects on menus and dialogs. |
 | **shadcn/ui + Radix UI** | Ready-made, accessible building blocks (dialogs, menus, dropdowns) | They already work with keyboards and screen readers, so we did not have to build that from scratch. |
-| **cn, clsx, tailwind-merge, class-variance-authority** | Small helpers for combining style classes | Let one button come in several styles (main, outline, danger) without conflicting styles. |
+| **cn, class-variance-authority** | Small helpers for combining style classes | Let one button come in several styles (main, outline, danger) without conflicting styles. |
 | **Lucide** | An icon set | Clean, matching icons throughout the site. |
 | **urql** | A small tool for talking to the GraphQL API | Fetches data for the screens and keeps it fresh, with very little code. |
 | **GraphQL Code Generator** | Reads the API's description and writes TypeScript types | The website always knows exactly what the API returns, so a change on one side is caught on the other. |

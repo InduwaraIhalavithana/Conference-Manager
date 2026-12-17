@@ -18,7 +18,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       <div className="mx-auto flex h-18 max-w-page items-center gap-2 px-4 sm:gap-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 font-bold tracking-tight" aria-label="ConferenceHub">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- a small static SVG: nothing for next/image to optimise */}
           <img src="/logo.svg" alt="" width={36} height={36} className="size-9 rounded-lg" />
           <span className="hidden text-xl min-[430px]:inline">
             Conference<span className="text-primary">Hub</span>

@@ -14,9 +14,7 @@
   },
   "dependencies": {
     "@graphql-typed-document-node/core": "^3.2.0",
-    "@urql/core": "^6.0.4",
     "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
     "cn": "^0.5.2",
     "graphql": "^17.1.0",
     "jsqr": "^1.4.0",
@@ -31,7 +29,6 @@
     "react-leaflet": "^5.0.0",
     "recharts": "3.11.3",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.3",
     "urql": "^5.0.5"
   },
   "devDependencies": {

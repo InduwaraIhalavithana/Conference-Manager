@@ -18,6 +18,9 @@ import { downloadFile } from "@/lib/download";
 import { errorMessage } from "@/lib/errors";
 import { formatDate, formatNumber, formatTime, localized } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Badge, type BadgeTone } from "@/components/ui/badge";
+
+import { Card } from "@/components/ui/card";
 
 type Attendee = Extract<Result["attendees"], { __typename: "AttendeeConnection" }>["edges"][number]["node"];
 type Filter = "all" | "registered" | "waitlisted" | "held" | "checked" | "gone";
@@ -31,12 +34,12 @@ const FILTERS: Record<Filter, { statuses: RegistrationStatus[] | null; checkedIn
   gone: { statuses: ["CANCELLED", "RELEASED"], checkedIn: null },
 };
 
-const STATUS_STYLE: Record<RegistrationStatus, string> = {
-  REGISTERED: "bg-success/15 text-success",
-  WAITLISTED: "bg-warning/15 text-warning",
-  HELD: "bg-muted text-muted-foreground",
-  CANCELLED: "bg-destructive/12 text-destructive",
-  RELEASED: "bg-destructive/12 text-destructive",
+const STATUS_TONE: Record<RegistrationStatus, BadgeTone> = {
+  REGISTERED: "success",
+  WAITLISTED: "warning",
+  HELD: "neutral",
+  CANCELLED: "danger",
+  RELEASED: "danger",
 };
 
 const PAGE = 50;
@@ -162,10 +165,10 @@ export function AttendeesPage({ id }: { id: string }) {
             { label: t("stat_waitlisted"), value: counters.waitlisted, tone: "text-warning" },
             { label: t("stat_checked_in"), value: counters.checkedIn, tone: "text-primary" },
           ].map((s) => (
-            <div key={s.label} className="flex flex-col-reverse rounded-2xl border bg-card p-4">
+            <Card key={s.label} className="flex flex-col-reverse p-4">
               <dt className="text-xs text-muted-foreground xl:text-sm">{s.label}</dt>
               <dd className={cn("text-2xl font-extrabold tabular-nums", s.tone)}>{formatNumber(s.value, locale)}</dd>
-            </div>
+            </Card>
           ))}
         </dl>
       )}
@@ -191,7 +194,7 @@ export function AttendeesPage({ id }: { id: string }) {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border bg-card">
+      <Card className="overflow-hidden">
         {page && (
           <p className="border-b px-4 py-2 text-xs text-muted-foreground" aria-live="polite">
             {t("shown_of_total", { shown: formatNumber(Math.min(page.totalCount, rows.length + more.length * PAGE), locale), total: formatNumber(page.totalCount, locale) })}
@@ -239,7 +242,7 @@ export function AttendeesPage({ id }: { id: string }) {
         {page?.pageInfo.hasNextPage && more.length === 0 && page.pageInfo.endCursor && (
           <LoadMore onClick={() => setMore([page.pageInfo.endCursor as string])} />
         )}
-      </div>
+      </Card>
     </div>
   );
 }
@@ -302,11 +305,11 @@ function AttendeeRow({ attendee: a, conferenceId, timezone, onChanged }: { atten
       </td>
       <td className="px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", STATUS_STYLE[a.status])}>{statusLabel}</span>
+          <Badge tone={STATUS_TONE[a.status]}>{statusLabel}</Badge>
           {a.checkedInAt && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-2 py-0.5 text-xs font-semibold text-primary">
+            <Badge tone="info">
               <UserCheck className="size-3" aria-hidden /> {t("checked_in")}
-            </span>
+            </Badge>
           )}
           {a.promotedAt && <span className="text-xs text-muted-foreground">{t("promoted_badge")}</span>}
         </div>

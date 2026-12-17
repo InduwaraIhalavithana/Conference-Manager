@@ -11,6 +11,9 @@ import { Input } from "@/components/ui/input";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { CATEGORIES, CATEGORY_ORDER } from "@/lib/categories";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
+import { Select } from "@/components/ui/select";
+
 
 export function BrowseFilters({ cities }: { cities: string[] }) {
   const t = useTranslations();
@@ -53,7 +56,7 @@ export function BrowseFilters({ cities }: { cities: string[] }) {
   const filtered = [...params.keys()].some((k) => k !== "view");
 
   return (
-    <div className={cn("space-y-4 rounded-2xl border bg-card p-4 shadow-sm transition-opacity", pending && "opacity-70")}>
+    <Card className={cn("space-y-4 p-4 shadow-sm transition-opacity", pending && "opacity-70")}>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center" data-tour="br-search">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -73,11 +76,10 @@ export function BrowseFilters({ cities }: { cities: string[] }) {
           <label htmlFor="browse-city" className="sr-only">
             {t("filter_city")}
           </label>
-          <select
+          <Select
             id="browse-city"
             value={params.get("city") ?? ""}
             onChange={(e) => update({ city: e.target.value || null })}
-            className="h-11 rounded-md border bg-background px-3 text-sm"
           >
             <option value="">{t("filter_city")}</option>
             {cities.map((city) => (
@@ -85,7 +87,7 @@ export function BrowseFilters({ cities }: { cities: string[] }) {
                 {city}
               </option>
             ))}
-          </select>
+          </Select>
           <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <span className="sr-only sm:not-sr-only">{t("filter_from")}</span>
             <Input type="date" value={params.get("from") ?? ""} onChange={(e) => update({ from: e.target.value || null })} className="h-11 w-auto" />
@@ -191,6 +193,6 @@ export function BrowseFilters({ cities }: { cities: string[] }) {
           )}
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

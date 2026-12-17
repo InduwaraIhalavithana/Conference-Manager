@@ -19,6 +19,9 @@ import type { Locale } from "@/i18n/routing";
 import { errorMessage } from "@/lib/errors";
 import { formatNumber, formatRange, localized } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+
 
 type Item = Extract<Result["myConferences"], { __typename: "ConferenceList" }>["items"][number];
 type Tab = "all" | "drafts" | "upcoming" | "past";
@@ -130,7 +133,7 @@ function ConferenceRow({ conference: c, locale, onChanged }: { conference: Item;
   }
 
   return (
-    <li className="group flex animate-rise flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+    <Card as="li" className="group flex animate-rise flex-col overflow-hidden shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
       <div className="relative h-24 overflow-hidden">
         <Cover conference={c} />
         <div className="absolute left-3 top-3 flex gap-2">
@@ -203,9 +206,7 @@ function ConferenceRow({ conference: c, locale, onChanged }: { conference: Item;
         </div>
         {c.capacity !== null && (
           <div className="mt-auto flex items-center gap-3 text-xs">
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden>
-              <div className="h-full rounded-full bg-gradient-to-r from-brand to-brand-2" style={{ width: `${pct}%` }} />
-            </div>
+            <Progress value={pct} className="flex-1" />
             <span className="tabular-nums text-muted-foreground">
               {t("seats_of", { taken: formatNumber(c.counters.registered, locale), capacity: formatNumber(c.capacity, locale) })}
             </span>
@@ -226,6 +227,6 @@ function ConferenceRow({ conference: c, locale, onChanged }: { conference: Item;
           } else if (result?.__typename === "UserError") toast.error(errorMessage(t, result));
         }}
       />
-    </li>
+    </Card>
   );
 }

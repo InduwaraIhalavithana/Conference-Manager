@@ -16,6 +16,8 @@ import { formatDate, formatRange, formatTime, joinPlace, localized } from "@/lib
 import { query } from "@/lib/graphql/server";
 import { alternates } from "@/lib/seo";
 
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 const ConferencePageQuery = graphql(`
   query ConferencePage($slug: String!) {
     conference(slug: $slug) {
@@ -122,7 +124,7 @@ async function ConferenceView({ params }: { params: PageProps<"/[locale]/c/[slug
           <div className="flex flex-wrap items-center gap-2">
             <CategoryChip category={c.category} className="bg-background/80" />
             {c.live && <LiveBadge />}
-            {cancelled && <span className="rounded-full bg-destructive px-3 py-0.5 text-xs font-bold text-white">{t("badge_cancelled")}</span>}
+            {cancelled && <Badge tone="plain" className="bg-destructive px-3 font-bold text-white">{t("badge_cancelled")}</Badge>}
             {c.tags.map((tag) => (
               <span key={tag} className="rounded-full bg-background/70 px-2.5 py-0.5 text-xs font-medium">
                 #{tag}
@@ -192,7 +194,7 @@ async function ConferenceView({ params }: { params: PageProps<"/[locale]/c/[slug
               <h2 id="speakers" className="mb-4 text-2xl font-extrabold">
                 {t("speakers")}
               </h2>
-              <div className="grid gap-x-6 rounded-2xl border bg-card px-4 sm:grid-cols-2">
+              <Card className="grid gap-x-6 px-4 sm:grid-cols-2">
                 {c.speakers.map((s) => (
                   <div key={s.id} id={`speaker-${s.id}`} className="flex scroll-mt-24 gap-3 py-3">
                     <Avatar name={s.name} photoUrl={s.photoUrl} size="size-12" />
@@ -215,7 +217,7 @@ async function ConferenceView({ params }: { params: PageProps<"/[locale]/c/[slug
                     </div>
                   </div>
                 ))}
-              </div>
+              </Card>
             </section>
           )}
 
@@ -223,7 +225,7 @@ async function ConferenceView({ params }: { params: PageProps<"/[locale]/c/[slug
             <h2 id="venue" className="mb-4 text-2xl font-extrabold">
               {t("venue")}
             </h2>
-            <div className="overflow-hidden rounded-2xl border bg-card">
+            <Card className="overflow-hidden">
               {location ? <VenueMapLazy latitude={location.latitude} longitude={location.longitude} /> : null}
               <div className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <p className="flex items-center gap-2 font-semibold">
@@ -242,7 +244,7 @@ async function ConferenceView({ params }: { params: PageProps<"/[locale]/c/[slug
                 )}
               </div>
               {!location && c.venue.city && <p className="border-t px-4 py-3 text-sm text-muted-foreground">{t("venue_no_map")}</p>}
-            </div>
+            </Card>
           </section>
         </div>
 

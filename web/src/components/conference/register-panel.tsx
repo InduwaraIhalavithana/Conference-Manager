@@ -15,6 +15,7 @@ import type { Locale } from "@/i18n/routing";
 import { errorMessage, type UserErrorLike } from "@/lib/errors";
 import { formatDate, formatNumber, formatTime } from "@/lib/format";
 
+import { Progress } from "@/components/ui/progress";
 const Register = graphql(`
   mutation RegisterForConference($slug: String!, $input: AttendeeInput!) {
     registerForConference(slug: $slug, input: $input) {
@@ -120,12 +121,7 @@ export function RegisterPanel({
             </span>
             {waitlisted > 0 && <span className="text-warning">{t("waiting_count", { count: formatNumber(waitlisted, locale) })}</span>}
           </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden>
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-brand to-brand-2 transition-all duration-700"
-              style={{ width: `${capacity ? Math.min(100, (taken / capacity) * 100) : 0}%` }}
-            />
-          </div>
+          <Progress value={capacity ? (taken / capacity) * 100 : 0} className="h-2.5" />
         </div>
       )}
 

@@ -14,6 +14,7 @@ import type { Locale } from "@/i18n/routing";
 import { errorMessage } from "@/lib/errors";
 import { formatDate, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 
 const SetBookmark = graphql(`
   mutation SetBookmark($ticketCode: String!, $sessionId: ID!, $bookmarked: Boolean!) {
@@ -309,7 +310,9 @@ function RatingForm({
       <fieldset>
         <legend className="font-semibold">
           {title}
-          {existing && <span className="ml-2 rounded-full bg-success/15 px-2 py-0.5 text-xs font-semibold text-success">{t("feedback_given")}</span>}
+          {existing && <Badge tone="success" className="ml-2">
+              {t("feedback_given")}
+            </Badge>}
         </legend>
         <div className="mt-1 flex gap-1">
           {[1, 2, 3, 4, 5].map((n) => (

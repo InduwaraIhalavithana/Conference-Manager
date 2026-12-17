@@ -16,6 +16,9 @@ import type { Locale } from "@/i18n/routing";
 import { formatDate } from "@/lib/format";
 import { UPLOAD_MAX_MB, uploadErrorText, uploadImage } from "@/lib/upload";
 import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
+import { Select } from "@/components/ui/select";
+
 
 const UpdateProfile = graphql(`
   mutation UpdateProfile($input: ProfileInput!) {
@@ -119,7 +122,7 @@ function ProfileSection() {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-5 rounded-2xl border bg-card p-6" noValidate data-tour="set-profile">
+    <Card as="form" onSubmit={submit} className="space-y-5 p-6" noValidate data-tour="set-profile">
       <h2 className="text-lg font-bold">{t("tab_profile")}</h2>
       <div className="flex flex-wrap items-center gap-5" data-tour="set-photo">
         <div className="relative">
@@ -167,19 +170,19 @@ function ProfileSection() {
         </Field>
         <Field label={t("language")} hint={t("language_help")}>
           {(id, hint) => (
-            <select
+            <Select
               id={id}
               name="lang"
               defaultValue={me.lang}
               aria-describedby={hint}
-              className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="w-full"
             >
               {LANGS.map((l) => (
                 <option key={l.code} value={l.code}>
                   {l.label}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </Field>
       </div>
@@ -216,7 +219,7 @@ function ProfileSection() {
       <SubmitButton busy={busy} className="w-auto px-6">
         <Save className="size-4" aria-hidden /> {t("save_changes")}
       </SubmitButton>
-    </form>
+    </Card>
   );
 }
 
@@ -251,7 +254,7 @@ function SecuritySection() {
   }
 
   return (
-    <section className="grid grid-cols-[minmax(0,1fr)] gap-6 rounded-2xl border bg-card p-6 lg:grid-cols-[1.3fr_1fr]" aria-labelledby="security-h" data-tour="set-security">
+    <Card as="section" className="grid grid-cols-[minmax(0,1fr)] gap-6 p-6 lg:grid-cols-[1.3fr_1fr]" aria-labelledby="security-h" data-tour="set-security">
       <form onSubmit={submit} className="space-y-4" noValidate>
         <h2 id="security-h" className="text-lg font-bold">
           {t("tab_security")}
@@ -275,6 +278,6 @@ function SecuritySection() {
           <LogOut className="size-4" aria-hidden /> {t("sign_out_others")}
         </Button>
       </div>
-    </section>
+    </Card>
   );
 }

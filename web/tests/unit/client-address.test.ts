@@ -10,7 +10,7 @@ const root = join(__dirname, "..", "..");
 // This is the Next.js version it was last checked against. When Dependabot or an upgrade changes it, this test
 // fails on purpose: run e2e/rate-limit.spec.ts and e2e/fixes.spec.ts (300 live streams) against the new Next.js,
 // then change the number here.
-const NEXT_VERSION_CHECKED = "16.5.0";
+const NEXT_VERSION_CHECKED = "16.5.1";
 
 describe("client-address.cjs", () => {
   it("was checked against the Next.js version in package.json", () => {

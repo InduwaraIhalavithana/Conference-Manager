@@ -3,7 +3,7 @@
 v3 is a rewrite of ConferenceHub on new technology, built on a `v3` branch phase by phase (each phase one or more
 reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 
-## v3 (in progress)
+## v3 (finished 2026-12-17)
 
 ### Docs and housekeeping (2026-12-17)
 - `docs/requirements.md`: the functional and non-functional requirements, each with the test or measurement behind it.

@@ -1,6 +1,7 @@
 """Signed tokens (PyJWT, HS256) and the random values behind emailed links and CSRF checks."""
 
 import hashlib
+import hmac
 import secrets
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -80,6 +81,24 @@ def new_link_token() -> tuple[str, str]:
 
 def hash_link_token(raw: str) -> str:
     return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def _device_mac(secret: str, account: str, nonce: str) -> str:
+    return hmac.new(secret.encode(), f"device:{account}:{nonce}".encode(), hashlib.sha256).hexdigest()
+
+
+def new_device_token(secret: str, account: str) -> str:
+    """Marks a browser that has signed in to `account` before."""
+    nonce = secrets.token_urlsafe(16)
+    return f"{nonce}.{_device_mac(secret, account, nonce)}"
+
+
+def device_nonce(secret: str, account: str, token: str) -> str | None:
+    """The browser's id when `token` was issued for `account`, else None."""
+    nonce, _, mac = token.partition(".")
+    if not nonce or not hmac.compare_digest(mac.encode(), _device_mac(secret, account, nonce).encode()):
+        return None
+    return nonce
 
 
 def new_csrf_token() -> str:

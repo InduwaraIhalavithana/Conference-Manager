@@ -36,8 +36,8 @@ not measured; the gap is named. **Not checked** = nobody looked. Tests are in `a
 
 | # | Requirement | Status | Evidence |
 |---|---|---|---|
-| NFR-1 | Security: the OWASP list in [security-checklist.md](security-checklist.md) | Met | the checklist's tests; audit probes of permissions, CSRF, uploads, rate limits and bad input; `pip-audit` and `npm audit` clean in CI |
-| NFR-2 | A user's data can be deleted; privacy text exists | Met | `test_deleting_an_organizer_leaves_no_row_for_their_conferences`, `test_a_failed_organizer_delete_removes_nothing_and_emails_nobody` |
+| NFR-1 | Security: the OWASP list in [security-checklist.md](security-checklist.md) | Met | the checklist's tests; audit probes of permissions, CSRF, uploads, rate limits and bad input; `pip-audit` and `npm audit` run in CI and pass, with one written exception for pip-audit (CVE-2026-137940 in pillow, no fixed release yet; see A06) |
+| NFR-2 | A user's data can be deleted; privacy text exists | Partly | the admin deletes an organizer with everything under their conferences (`test_deleting_an_organizer_leaves_no_row_for_their_conferences`, `test_a_failed_organizer_delete_removes_nothing_and_emails_nobody`); deleting a conference removes its cancelled registrations (`test_deleting_a_conference_removes_cancelled_people`). **An attendee cannot delete their own record**: cancelling keeps name and email until the conference or its organizer is deleted |
 | NFR-3 | Performance: Lighthouse at least 90 on desktop | Met in CI | the e2e job's Lighthouse step (`web/lighthouserc.json`); desktop only, by decision. Also run locally 2026-12-17: performance 95-97, the other three 92-100 ([quality.md](quality.md)) |
 | NFR-4 | Scale: queries stay fast with thousands of records | Met | 283,184 registrations and 3,036 conferences: admin overview 0.8 ms cached and 162 ms cold, home numbers 21 ms cold ([quality.md](quality.md)); `tests/test_speed.py` |
 | NFR-5 | Concurrency: no double booking of the last seat | Met | 60 simultaneous sign-ups on 5 seats gave 5 held and 55 waitlisted; `test_concurrent_registrations_never_overbook` |

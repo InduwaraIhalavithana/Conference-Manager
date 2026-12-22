@@ -363,13 +363,16 @@ async def cancel(ip: str, ticket_code: str) -> Registration:
 
 
 async def promote_waitlist(conference_id: PydanticObjectId) -> list[Registration]:
-    """Give free seats to confirmed waitlisters, oldest first, one transaction each, and tell them by email."""
+    """Give free seats to confirmed waitlisters, oldest first, one transaction each, and tell them by email.
+    A cancelled or ended conference promotes nobody."""
     promoted: list[Registration] = []
     for _ in range(10_000):  # bounded loop; ends when there is no seat or nobody waiting
 
         async def work(session: Session) -> Registration:
             waiting = await repo.next_confirmed_waitlister(conference_id, session)
-            if waiting is None or waiting.id is None or not await repo.take_seat(conference_id, session):
+            if waiting is None or waiting.id is None:
+                raise Rollback
+            if not await repo.take_seat(conference_id, session, open_at=utcnow()):
                 raise Rollback
             moved = await repo.set_fields(
                 waiting.id, {"status": "registered", "promoted_at": utcnow()}, session, expect={"status": "waitlisted"}
@@ -477,6 +480,26 @@ async def notify_conference_cancelled(conference: Conference) -> int:
     people = await active_attendees(conference)
     await send_conference_cancelled(conference, people)
     return len(people)
+
+
+async def forget_date_emails(conference_id: PydanticObjectId) -> None:
+    await repo.forget_date_emails(conference_id)
+    await conference_repo.mark_reminders_sent(conference_id, None)
+
+
+async def notify_conference_rescheduled(conference: Conference) -> None:
+    """Email everyone with an active registration the new dates and times."""
+    zone = ZoneInfo(conference.timezone)
+    starts, ends = conference.starts_at.astimezone(zone), conference.ends_at.astimezone(zone)
+    for registration in await active_attendees(conference):
+        await _send(
+            registration,
+            conference,
+            "rescheduled",
+            time=f"{starts:%H:%M} ({conference.timezone})",
+            end_date=ends.date().isoformat(),
+            end_time=f"{ends:%H:%M}",
+        )
 
 
 # ── Organizer: attendees and check-in ────────────────────────────────────────────────────────────────

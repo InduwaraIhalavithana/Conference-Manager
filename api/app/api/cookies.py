@@ -16,6 +16,10 @@ CSRF_HEADER = "x-csrf-token"
 # Not a secret: "organizer" or "admin", readable by page scripts so the header can show the account menu (or
 # "Sign in") without asking the API on every page. It grants nothing; the httpOnly tokens do.
 WHO = "cm_who"
+# "This browser has signed in to the account before": it only gets its own sign-in attempt allowance, so it
+# stays after signing out. One per kind of account.
+DEVICE = "cm_device_"
+DEVICE_MAX_AGE = 60 * 60 * 24 * 365
 
 
 def _max_age(expires_at: datetime) -> int:
@@ -41,6 +45,18 @@ def set_session(
         )
     response.set_cookie(
         WHO, who, max_age=_max_age(refresh_expires), httponly=False, secure=secure, samesite="lax", path="/"
+    )
+
+
+def set_device(response: Response, subject_type: str, value: str) -> None:
+    response.set_cookie(
+        DEVICE + subject_type,
+        value,
+        max_age=DEVICE_MAX_AGE,
+        httponly=True,
+        secure=get_settings().cookie_secure,
+        samesite="lax",
+        path="/",
     )
 
 

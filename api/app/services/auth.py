@@ -7,6 +7,7 @@ passwords are Argon2 (v2 hashes are upgraded at the next sign-in), and changing 
 signs out every other device.
 """
 
+import hashlib
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Literal
@@ -18,7 +19,15 @@ from app.core import codes
 from app.core.errors import DomainError, ErrorCode
 from app.core.passwords import DUMMY_HASH, hash_password, verify_password
 from app.core.settings import get_settings
-from app.core.tokens import SubjectType, decode_token, encode_token, hash_link_token, new_link_token
+from app.core.tokens import (
+    SubjectType,
+    decode_token,
+    device_nonce,
+    encode_token,
+    hash_link_token,
+    new_device_token,
+    new_link_token,
+)
 from app.models import ActorRef, Admin, AuthSession, Organizer, PasswordReset
 from app.models.common import Lang, utcnow
 from app.repositories import accounts, messages, sessions
@@ -320,12 +329,38 @@ def _bad_credentials() -> DomainError:
     return DomainError(ErrorCode.INVALID_CREDENTIALS, "Wrong email or password")
 
 
-async def login(ip: str, user_agent: str | None, email_addr: str, password: str) -> SignedIn:
+def _account_key(subject_type: SubjectType, subject: Organizer | Admin | None, typed: str) -> str:
+    """One key per account. An address nobody has gets one too, so the limit does not show who is registered."""
+    if subject is not None:
+        return f"{subject_type}:{subject.id}"
+    return f"{subject_type}:?{hashlib.sha256(typed.strip().lower().encode()).hexdigest()}"
+
+
+def device_token(subject_type: SubjectType, subject_id: PydanticObjectId | str, current: str | None) -> str:
+    """The value of the "this browser has signed in before" cookie: kept if it is already this account's."""
+    account = f"{subject_type}:{subject_id}"
+    if current and device_nonce(_secret(), account, current):
+        return current
+    return new_device_token(_secret(), account)
+
+
+async def _count_attempt(account: str, device: str | None) -> tuple[ratelimit.Limit, str]:
+    """Count one password try before it is checked, so tries sent together cannot get past the limit. The caller
+    clears the returned count when the password is right."""
+    nonce = device_nonce(_secret(), account, device) if device else None
+    limit, ident = (ratelimit.LOGIN_DEVICE, f"{account}:{nonce}") if nonce else (ratelimit.LOGIN_ACCOUNT, account)
+    await ratelimit.enforce(limit, ident)
+    return limit, ident
+
+
+async def login(ip: str, user_agent: str | None, email_addr: str, password: str, device: str | None = None) -> SignedIn:
     await ratelimit.enforce(ratelimit.LOGIN, ip)
     organizer = await accounts.organizer_by_email(email_addr)
+    counted = await _count_attempt(_account_key("organizer", organizer, email_addr), device)
     ok, new_hash = verify_password(password, organizer.password_hash if organizer else DUMMY_HASH)
     if organizer is None or not ok:
         raise _bad_credentials()
+    await ratelimit.forget(*counted)
     if organizer.is_suspended:
         raise DomainError(ErrorCode.ACCOUNT_SUSPENDED, "This account is suspended")
     if organizer.email_verified_at is None:
@@ -337,12 +372,16 @@ async def login(ip: str, user_agent: str | None, email_addr: str, password: str)
     return await _start_session("organizer", organizer, user_agent)
 
 
-async def admin_login(ip: str, user_agent: str | None, identifier: str, password: str) -> SignedIn:
+async def admin_login(
+    ip: str, user_agent: str | None, identifier: str, password: str, device: str | None = None
+) -> SignedIn:
     await ratelimit.enforce(ratelimit.ADMIN_LOGIN, ip)
     admin = await accounts.admin_by_login(identifier)
+    counted = await _count_attempt(_account_key("admin", admin, identifier), device)
     ok, new_hash = verify_password(password, admin.password_hash if admin else DUMMY_HASH)
     if admin is None or not ok:
         raise _bad_credentials()
+    await ratelimit.forget(*counted)
     if new_hash:
         admin.password_hash = new_hash
         await accounts.save_admin(admin)
@@ -382,7 +421,8 @@ async def forgot_password(ip: str, email_addr: str) -> None:
     )
 
 
-async def reset_password(ip: str, token: str, new_password: str) -> None:
+async def reset_password(ip: str, token: str, new_password: str) -> Organizer:
+    """Returns the account, so this browser can be remembered as the owner's."""
     await ratelimit.enforce(ratelimit.RESET, ip)
     body = validate(NewPassword, password=new_password)
     record = await sessions.reset_by_hash(hash_link_token(token))
@@ -403,6 +443,7 @@ async def reset_password(ip: str, token: str, new_password: str) -> None:
     await sessions.delete_resets_for(record.organizer_id)
     await sessions.revoke_all("organizer", record.organizer_id, "password_reset")
     await messages.log_activity(ActorRef(type="organizer", id=organizer.id), "reset_password", organizer.email)
+    return organizer
 
 
 async def change_password(viewer: Viewer, current_password: str, new_password: str) -> None:
@@ -422,6 +463,8 @@ async def change_password(viewer: Viewer, current_password: str, new_password: s
     else:
         await accounts.save_admin(subject)
     assert subject.id is not None
+    if isinstance(subject, Organizer):
+        await sessions.delete_resets_for(subject.id)  # a reset link sent earlier must not undo the change
     await sessions.revoke_all(viewer.subject_type, subject.id, "password_changed", keep=viewer.session_id)
     actor_type: Literal["organizer", "admin"] = viewer.subject_type
     await messages.log_activity(ActorRef(type=actor_type, id=subject.id), "change_password", subject.email)

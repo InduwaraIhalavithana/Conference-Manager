@@ -69,6 +69,7 @@ KINDS: dict[str, KindSpec] = {
     "started": KindSpec("started_subject", "started_heading", "started_intro", "btn_ticket"),
     "feedback_request": KindSpec("fbreq_subject", "fbreq_heading", "fbreq_intro", "btn_feedback"),
     "conference_cancelled": KindSpec("cancel_subject", "cancel_heading", "cancel_intro", "btn_ticket"),
+    "rescheduled": KindSpec("moved_subject", "moved_heading", "moved_intro", "btn_ticket"),
     "removed_by_organizer": KindSpec("removed_subject", "removed_heading", "removed_intro"),
     "feedback_reply": KindSpec("fb_subject", "fb_heading", "fb_intro", shows_quote=True),
     "contact_reply": KindSpec(
@@ -90,6 +91,12 @@ def render(message: EmailMessage) -> RenderedEmail:
     rows: list[tuple[str, str]] = []
     if p.get("date"):
         rows.append((tr(lang, "label_date"), format_date(date.fromisoformat(p["date"]), lang)))
+    if p.get("time"):
+        rows.append((tr(lang, "label_time"), p["time"]))
+    if p.get("end_date"):
+        rows.append(
+            (tr(lang, "label_ends"), f"{format_date(date.fromisoformat(p['end_date']), lang)}, {p['end_time']}")
+        )
     if p.get("venue"):
         rows.append((tr(lang, "label_venue"), p["venue"]))
     if p.get("ticket"):
@@ -108,7 +115,8 @@ def render(message: EmailMessage) -> RenderedEmail:
         team_sign=tr(lang, "team_sign"),
         footer=tr(lang, "footer"),
     )
-    return RenderedEmail(subject=tr(lang, spec.subject, **p), html=html)
+    # A subject is one header line, and a title stored before line breaks were refused may still hold one.
+    return RenderedEmail(subject=" ".join(tr(lang, spec.subject, **p).split()), html=html)
 
 
 def is_blocked(address: str) -> bool:

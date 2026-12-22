@@ -89,10 +89,6 @@ async def save(conference: Conference) -> None:
     conference.revision_id = new_revision
 
 
-async def delete(conference: Conference) -> None:
-    await conference.delete()
-
-
 async def for_organizer(organizer_id: PydanticObjectId) -> list[Conference]:
     return await Conference.find({"organizer_id": organizer_id}).sort("-starts_at").to_list()
 
@@ -166,7 +162,7 @@ async def running_or_recent(since: datetime) -> list[Conference]:
     return await Conference.find({"status": {"$in": ["published", "cancelled"]}, "ends_at": {"$gte": since}}).to_list()
 
 
-async def mark_reminders_sent(conference_id: PydanticObjectId, at: datetime) -> None:
+async def mark_reminders_sent(conference_id: PydanticObjectId, at: datetime | None) -> None:
     await Conference.get_pymongo_collection().update_one({"_id": conference_id}, {"$set": {"reminders_sent_at": at}})
 
 

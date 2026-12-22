@@ -164,8 +164,8 @@ async def restore(viewer: Viewer | None, organizer_id: str) -> Organizer:
 
 
 async def delete_organizer(viewer: Viewer | None, organizer_id: str) -> dict[str, int]:
-    """Removes the account and everything it owns. People registered for an upcoming conference are told by
-    email that it is cancelled first, so nobody turns up to an event that no longer exists."""
+    """Removes the account and everything it owns, then tells the people registered for an upcoming conference by
+    email that it is cancelled, so nobody turns up to an event that no longer exists."""
     admin = require_admin(viewer)
     organizer = await _organizer(organizer_id)
     assert organizer.id is not None
@@ -306,6 +306,11 @@ class FeedbackInput(BaseModel):
     @classmethod
     def strip(cls, value: object) -> object:
         return value.strip() if isinstance(value, str) else value
+
+    @field_validator("subject")
+    @classmethod
+    def one_line(cls, value: str) -> str:
+        return " ".join(value.split())
 
 
 async def submit_feedback(viewer: Viewer | None, subject: str, message: str) -> Feedback:

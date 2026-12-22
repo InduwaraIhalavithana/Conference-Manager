@@ -38,13 +38,17 @@ def _registrations() -> Any:
 # ── Seat counters (always inside a unit of work) ─────────────────────────────────────────────────────
 
 
-async def take_seat(conference_id: PydanticObjectId, session: Session) -> bool:
-    """Atomically take one seat if any is left. True when a seat was taken."""
+async def take_seat(conference_id: PydanticObjectId, session: Session, *, open_at: datetime | None = None) -> bool:
+    """Atomically take one seat if any is left. True when a seat was taken. With `open_at`, only while the
+    conference is published and has not ended by then."""
+    query: dict[str, Any] = {
+        "_id": conference_id,
+        "$or": [{"capacity": None}, {"$expr": {"$lt": ["$counters.registered", "$capacity"]}}],
+    }
+    if open_at is not None:
+        query.update(status="published", ends_at={"$gt": open_at})
     updated = await _conferences().find_one_and_update(
-        {
-            "_id": conference_id,
-            "$or": [{"capacity": None}, {"$expr": {"$lt": ["$counters.registered", "$capacity"]}}],
-        },
+        query,
         {"$inc": {"counters.registered": 1}},
         session=session,
         return_document=ReturnDocument.AFTER,
@@ -145,6 +149,14 @@ async def confirmed_without_reminder(conference_id: PydanticObjectId) -> list[Re
 async def confirmed_without(conference_id: PydanticObjectId, sent_field: str) -> list[Registration]:
     """Confirmed seats that have not had this email yet (`sent_field` is the registration's timestamp)."""
     return await Registration.find({"conference_id": conference_id, "status": "registered", sent_field: None}).to_list()
+
+
+async def forget_date_emails(conference_id: PydanticObjectId) -> None:
+    """The dates moved: the reminder and start emails are due again."""
+    await _registrations().update_many(
+        {"conference_id": conference_id},
+        {"$set": {"reminder_sent_at": None, "soon_sent_at": None, "started_sent_at": None}},
+    )
 
 
 async def active_for_conference(conference_id: PydanticObjectId) -> list[Registration]:

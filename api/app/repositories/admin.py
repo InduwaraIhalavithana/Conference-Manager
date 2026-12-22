@@ -112,10 +112,8 @@ async def delete_organizer_data(organizer_id: PydanticObjectId, session: Session
     account. Check-ins live in a time-series collection, which transactions cannot write to: the caller removes
     them with `delete_checkins` after the commit. Activity entries stay (audit trail)."""
     ids = {"$in": await conference_ids(organizer_id, session)}
+    attendee_rows = await _delete_attendee_rows(ids, session)
     counts = {
-        "questions": await Question.find({"conference_id": ids}).delete(session=session),
-        "ratings": await SessionRating.find({"conference_id": ids}).delete(session=session),
-        "registrations": await Registration.find({"conference_id": ids}).delete(session=session),
         "conferences": await Conference.find({"organizer_id": organizer_id}).delete(session=session),
         "sessions": await AuthSession.find({"subject_type": "organizer", "subject_id": organizer_id}).delete(
             session=session
@@ -127,7 +125,43 @@ async def delete_organizer_data(organizer_id: PydanticObjectId, session: Session
         "feedback": await Feedback.find({"organizer_id": organizer_id}).delete(session=session),
         "organizer": await Organizer.find({"_id": organizer_id}).delete(session=session),
     }
-    return {k: int(getattr(v, "deleted_count", 0) or 0) for k, v in counts.items()}
+    return {**attendee_rows, **{k: _deleted(v) for k, v in counts.items()}}
+
+
+def _deleted(result: object) -> int:
+    return int(getattr(result, "deleted_count", 0) or 0)
+
+
+async def _delete_attendee_rows(conference_ids: object, session: Session) -> dict[str, int]:
+    """What attendees left on these conferences (`conference_ids` is an id or an `$in` filter)."""
+    query = {"conference_id": conference_ids}
+    return {
+        "questions": _deleted(await Question.find(query).delete(session=session)),
+        "ratings": _deleted(await SessionRating.find(query).delete(session=session)),
+        "registrations": _deleted(await Registration.find(query).delete(session=session)),
+    }
+
+
+async def delete_unused_conference(
+    conference_id: PydanticObjectId, organizer_id: PydanticObjectId, session: Session
+) -> bool:
+    """Delete a conference nobody holds a place in, with its cancelled and released registrations, their questions
+    and ratings, and the notifications naming them. False, and nothing to commit, if someone has just signed up.
+    Check-ins are removed with `delete_checkins` after the commit."""
+    result = await Conference.find_one(
+        {"_id": conference_id, "counters.registered": 0, "counters.waitlisted": 0}
+    ).delete(session=session)
+    if not _deleted(result):
+        return False
+    await _delete_attendee_rows(conference_id, session)
+    await Notification.find(
+        {
+            "recipient.type": "organizer",
+            "recipient.id": organizer_id,
+            "link": {"$regex": f"^/dashboard/conferences/{conference_id}(/|$)"},
+        }
+    ).delete(session=session)
+    return True
 
 
 async def conference_ids(organizer_id: PydanticObjectId, session: Session | None = None) -> list[PydanticObjectId]:

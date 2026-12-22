@@ -3,6 +3,20 @@
 v3 is a rewrite of ConferenceHub on new technology, built on a `v3` branch phase by phase (each phase one or more
 reviewed pull requests with its own tests) and merged into `main` on 2026-11-23.
 
+## 3.0.0 fixes (2026-12-22)
+
+- A cancelled or ended conference no longer promotes anyone from its waitlist.
+- Deleting a conference also removes its cancelled registrations, their questions, ratings and check-ins, and the
+  notifications naming them. A sign-up arriving at the same moment stops the delete.
+- Changing the password ends reset links sent earlier.
+- Organizer and admin sign-in are limited per account as well as per address. A browser that has signed in before has
+  its own allowance (a new `cm_device_*` cookie, listed on the privacy page).
+- Changing a conference's dates or times emails everyone registered, and the reminder and start emails are sent again
+  for a new start.
+- Titles and feedback subjects are kept on one line, so a line break can no longer break an email.
+- CI ignores CVE-2026-137940 in pillow until a fixed release is out; Dependabot skips arq 0.26 and later; every
+  version label says 3.0.0.
+
 ## v3 (finished 2026-12-17)
 
 ### Docs and housekeeping (2026-12-17)

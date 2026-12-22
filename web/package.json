@@ -1,6 +1,6 @@
 {
   "name": "conferencehub-web",
-  "version": "3.0.0-alpha.0",
+  "version": "3.0.0",
   "private": true,
   "scripts": {
     "dev": "node --require ./client-address.cjs node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 8100",

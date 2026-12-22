@@ -137,7 +137,7 @@ and whether they are allowed.
 
 | Tool | What it is | Why we used it |
 | --- | --- | --- |
-| **pytest + pytest-asyncio + httpx** | The API test tools | 215 automatic tests check every rule (seat limits, waitlist, permissions) on every change. |
+| **pytest + pytest-asyncio + httpx** | The API test tools | 232 automatic tests check every rule (seat limits, waitlist, permissions) on every change. |
 | **Vitest** | Website unit tests | Quick checks of small pieces like formatting and helpers. |
 | **Playwright** | A robot that uses the real website in a browser | 269 end-to-end runs (desktop and phone) click through the site like a person: register, check in, ask questions. |
 | **axe** | Accessibility checker | Makes sure the site works for people using screen readers or keyboards and that colours are readable. |

@@ -10,6 +10,8 @@ any phone scans tickets, even offline. During the event, ticket holders ask the 
 they rate the sessions. Conferences that are running show as **Happening now** on the home page. Administrators oversee every organizer, conference and message. Every page, email and
 notification works in English, Sinhala and Tamil.
 
+**Demo video:** [watch the walkthrough on LinkedIn](https://lnkd.in/p/gj-ebwA3)
+
 **More projects:** [induwara-ihalavithana.vercel.app](https://induwara-ihalavithana.vercel.app)
 
 <p align="center">

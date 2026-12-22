@@ -134,7 +134,7 @@ emailed. The admin signs in at `/admin/login` with `ADMIN_EMAIL` and the passwor
 
 | | Command | What |
 |---|---|---|
-| API | `uv run pytest -q` | 215 tests against real MongoDB and Redis |
+| API | `uv run pytest -q` | 232 tests against real MongoDB and Redis |
 | API | `uv run ruff check . && uv run mypy . && uv run lint-imports` | lint, strict types, architecture rules |
 | Web | `npm run lint && npm run typecheck && npm test` | ESLint, TypeScript, 55 Vitest tests (translations complete, page guides, formatting) |
 | Web | `npm run e2e` | 269 Playwright runs (desktop and phone) with axe accessibility checks, against a running site |

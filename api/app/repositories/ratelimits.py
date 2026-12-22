@@ -13,3 +13,8 @@ async def hit(name: str, ident: str, window_seconds: int) -> tuple[int, int]:
         pipe.ttl(k)
         count, _, ttl = await pipe.execute()
     return int(count), max(int(ttl), 1)
+
+
+async def forget(name: str, ident: str) -> None:
+    """Start the window again."""
+    await redis.client().delete(redis.key("rl", name, ident))

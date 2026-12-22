@@ -1,6 +1,6 @@
 [project]
 name = "conferencehub-api"
-version = "3.0.0a0"
+version = "3.0.0"
 description = "ConferenceHub v3 API: async FastAPI + Strawberry GraphQL + MongoDB (Beanie)"
 requires-python = ">=3.13,<3.14"
 dependencies = [

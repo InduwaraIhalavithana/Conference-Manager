@@ -23,6 +23,10 @@ RESEND = Limit("resend", 3)
 FORGOT = Limit("forgot", 5)
 RESET = Limit("reset", 10)
 REFRESH = Limit("refresh", 30)
+# Wrong passwords for one account, whatever address they come from. Browsers that have signed in to the account
+# before have their own allowance, so guesses from elsewhere cannot lock the owner out.
+LOGIN_ACCOUNT = Limit("login_account", 20, window_seconds=900)
+LOGIN_DEVICE = Limit("login_device", 10, window_seconds=900)
 UPLOAD = Limit("upload", 30)
 
 
@@ -33,3 +37,8 @@ async def enforce(limit: Limit, ident: str) -> None:
         raise DomainError(
             ErrorCode.RATE_LIMITED, "Too many attempts: wait a moment and try again", retry_after=reset_in
         )
+
+
+async def forget(limit: Limit, ident: str) -> None:
+    """Clear the count, for limits that only mean to count failures."""
+    await ratelimits.forget(limit.name, ident)

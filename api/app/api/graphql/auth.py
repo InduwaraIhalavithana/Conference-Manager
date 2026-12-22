@@ -11,6 +11,7 @@ from app.api import cookies
 from app.api.graphql.context import Context
 from app.api.graphql.types import Done, DoneResult, UserError, Viewer, guarded, viewer_from
 from app.core.errors import DomainError, ErrorCode
+from app.core.tokens import SubjectType
 from app.services import auth as auth_service
 
 
@@ -41,7 +42,17 @@ class RegisterInput:
     lang: str = "en"
 
 
+def _device(info: Info[Context, None], subject_type: str) -> str | None:
+    return info.context.req.cookies.get(cookies.DEVICE + subject_type)
+
+
+def _remember_browser(info: Info[Context, None], subject_type: SubjectType, subject_id: object) -> None:
+    token = auth_service.device_token(subject_type, str(subject_id), _device(info, subject_type))
+    cookies.set_device(info.context.res, subject_type, token)
+
+
 def _signed_in(info: Info[Context, None], result: auth_service.SignedIn) -> SignedIn:
+    _remember_browser(info, result.subject_type, result.subject.id)
     cookies.set_session(
         info.context.res,
         access=result.access_token,
@@ -98,7 +109,8 @@ class AuthMutation:
     async def login(self, info: Info[Context, None], email: str, password: str) -> AuthResult:
         async def run() -> SignedIn:
             ctx = info.context
-            return _signed_in(info, await auth_service.login(ctx.ip, ctx.user_agent, email, password))
+            device = _device(info, "organizer")
+            return _signed_in(info, await auth_service.login(ctx.ip, ctx.user_agent, email, password, device))
 
         return await guarded(run)
 
@@ -106,7 +118,8 @@ class AuthMutation:
     async def admin_login(self, info: Info[Context, None], email: str, password: str) -> AuthResult:
         async def run() -> SignedIn:
             ctx = info.context
-            return _signed_in(info, await auth_service.admin_login(ctx.ip, ctx.user_agent, email, password))
+            device = _device(info, "admin")
+            return _signed_in(info, await auth_service.admin_login(ctx.ip, ctx.user_agent, email, password, device))
 
         return await guarded(run)
 
@@ -139,7 +152,8 @@ class AuthMutation:
     @strawberry.mutation(description="Set a new password from an emailed link. Signs out every device.")
     async def reset_password(self, info: Info[Context, None], token: str, new_password: str) -> DoneResult:
         async def run() -> Done:
-            await auth_service.reset_password(info.context.ip, token, new_password)
+            organizer = await auth_service.reset_password(info.context.ip, token, new_password)
+            _remember_browser(info, "organizer", organizer.id)
             return Done()
 
         return await guarded(run)

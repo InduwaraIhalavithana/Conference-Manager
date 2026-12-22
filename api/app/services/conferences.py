@@ -31,8 +31,10 @@ from app.models.conference import (
     Venue,
     new_sub_id,
 )
-from app.repositories import accounts, conference_search, messages
+from app.repositories import accounts, conference_search, messages, unit_of_work
+from app.repositories import admin as admin_repo
 from app.repositories import conferences as repo
+from app.repositories.unit_of_work import Rollback, Session
 from app.services import registrations, uploads
 from app.services.auth import Viewer, validate
 
@@ -77,13 +79,20 @@ def _utc_with_offset(value: datetime) -> datetime:
     return value
 
 
-def _texts(max_length: int, required: bool) -> type[BaseModel]:
+def _one_line(value: object) -> object:
+    """Line breaks and tabs become single spaces."""
+    return " ".join(value.split()) if isinstance(value, str) else value
+
+
+def _texts(max_length: int, required: bool, *, one_line: bool = False) -> type[BaseModel]:
     class Texts(BaseModel):
         en: str | None = Field(default=None, max_length=max_length)
         si: str | None = Field(default=None, max_length=max_length)
         ta: str | None = Field(default=None, max_length=max_length)
 
-        _clean = field_validator("en", "si", "ta", mode="before")(_clean)
+        _clean = field_validator("en", "si", "ta", mode="before")(
+            (lambda value: _clean(_one_line(value))) if one_line else _clean
+        )
 
         @model_validator(mode="after")
         def english_present(self) -> "Texts":
@@ -96,7 +105,7 @@ def _texts(max_length: int, required: bool) -> type[BaseModel]:
     return Texts
 
 
-TitleIn = _texts(255, required=True)
+TitleIn = _texts(255, required=True, one_line=True)
 SummaryIn = _texts(500, required=False)
 DescriptionIn = _texts(5000, required=False)
 BioIn = _texts(2000, required=False)
@@ -366,6 +375,11 @@ async def create(viewer: Viewer | None, **data: object) -> Conference:
     return conference
 
 
+def _minute(moment: datetime) -> datetime:
+    """The editor works in whole minutes, so dropped seconds are not a change of date."""
+    return moment.replace(second=0, microsecond=0)
+
+
 async def update(viewer: Viewer | None, conference_id: str, **data: object) -> Conference:
     conference = await _owned(viewer, conference_id)
     assert viewer is not None
@@ -381,6 +395,7 @@ async def update(viewer: Viewer | None, conference_id: str, **data: object) -> C
         )
     old_cover = conference.cover_url
     old_capacity = conference.capacity
+    old_start, old_end = _minute(conference.starts_at), _minute(conference.ends_at)
     if body.cover_url and body.cover_url != old_cover:
         uploads.require_own_upload(body.cover_url, "cover")
     published = conference.status == "published"
@@ -393,7 +408,15 @@ async def update(viewer: Viewer | None, conference_id: str, **data: object) -> C
     if old_cover and old_cover != conference.cover_url:
         await uploads.discard_if_unused(old_cover)
     more_seats = conference.capacity is None or (old_capacity is not None and conference.capacity > old_capacity)
-    if more_seats and conference.id is not None:
+    start_moved = _minute(conference.starts_at) != old_start
+    moved = start_moved or _minute(conference.ends_at) != old_end
+    assert conference.id is not None
+    if start_moved:
+        await registrations.forget_date_emails(conference.id)
+    if moved and published and conference.ends_at > datetime.now(UTC):
+        await registrations.notify_conference_rescheduled(conference)
+    # New dates can reopen an ended conference whose seats came free while nobody could be promoted.
+    if more_seats or moved:
         await registrations.promote_waitlist(conference.id)
     await _log(viewer, "conference_updated", conference)
     return conference
@@ -481,10 +504,22 @@ async def cancel(viewer: Viewer | None, conference_id: str) -> Conference:
 async def delete(viewer: Viewer | None, conference_id: str) -> None:
     conference = await _owned(viewer, conference_id)
     assert viewer is not None
+    taken = DomainError(ErrorCode.INVALID_STATE, "People have registered: cancel the conference instead")
     if conference.counters.registered or conference.counters.waitlisted:
-        raise DomainError(ErrorCode.INVALID_STATE, "People have registered: cancel the conference instead")
+        raise taken
     files = [conference.cover_url, *(s.photo_url for s in conference.speakers)]
-    await repo.delete(conference)
+    assert conference.id is not None
+    oid, owner_id = conference.id, conference.organizer_id
+
+    async def work(session: Session) -> None:
+        if not await admin_repo.delete_unused_conference(oid, owner_id, session):
+            raise Rollback
+
+    try:
+        await unit_of_work.run(work)
+    except Rollback as err:
+        raise taken from err
+    await admin_repo.delete_checkins([oid])
     for url in files:
         if url:
             await uploads.discard_if_unused(url)

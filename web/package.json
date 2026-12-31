@@ -52,10 +52,10 @@
   },
   "overrides": {
     "@ts-morph/common": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.25"
     },
     "graphql-config": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.25"
     }
   }
 }

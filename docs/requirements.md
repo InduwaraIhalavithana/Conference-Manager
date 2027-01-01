@@ -49,4 +49,4 @@ not measured; the gap is named. **Not checked** = nobody looked. Tests are in `a
 | NFR-11 | Backups with a tried restore | Met | [backup.md](backup.md): `scripts/backup.bat`, `scripts/restore.bat` (counts compared), tried 2026-12-17. Scheduling and alerts are out of scope |
 | NFR-12 | Code quality: tests in CI, types, layers, no dead code | Met | ruff, mypy strict, import-linter (3 contracts), pytest, ESLint, tsc, Vitest, unused packages removed |
 | NFR-13 | A README, and the project runs from a clone | Met | `README.md`, `setup.bat`, `start-services.bat`; the launchers were last started from a real double-click on 2026-12-17 |
-| NFR-14 | Licences of images, fonts and code | Not checked | the project is MIT-licensed ([LICENSE](../LICENSE)); third-party assets have not been audited |
+| NFR-14 | Licences of images, fonts and code | Not checked | the project is all rights reserved; third-party assets have not been audited |

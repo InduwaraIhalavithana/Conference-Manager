@@ -158,6 +158,6 @@ Designed and built by **[Induwara Ihalavithana](https://github.com/InduwaraIhala
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The license covers the source code only: the creator's photo
+Copyright (c) 2026 Induwara Ihalavithana. All rights reserved. This covers the source code, the creator's photo
 (`web/public/creator.webp`) and the ConferenceHub name and logo (`branding/`, `web/public/logo.svg`,
-`web/public/apple-touch-icon.png`) are not covered and may not be reused without permission.
+`web/public/apple-touch-icon.png`). Nothing may be reused without permission.
